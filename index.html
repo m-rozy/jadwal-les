@@ -163,7 +163,7 @@ const T = {
     region: 'Jadwal, bisa digulir', tzl: 'Zona waktu', langBtn: 'English', themeBtn: 'Ganti mode gelap',
   },
 };
-let lang = read('lang') || ((navigator.language || '').toLowerCase().startsWith('id') ? 'id' : 'en');
+let lang = read('lang') || 'id'; // default Indonesian; visitors can switch
 if (!T[lang]) lang = 'en';
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const wd = d => new Date(Date.UTC(2023, 0, 1 + d)).toLocaleDateString(lang, { weekday: 'short', timeZone: 'UTC' }); // 2023-01-01 is a Sunday
@@ -179,8 +179,8 @@ function tzOff(tz, ts) { // minutes east of UTC at instant ts
 const validTz = z => { try { new Intl.DateTimeFormat(undefined, { timeZone: z }); return true; } catch (e) { return false; } };
 const offTxt = o => 'UTC' + (o < 0 ? '−' : '+') + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : '');
 const tzName = z => `${z === 'Asia/Calcutta' ? 'Asia/Kolkata' : z.replace(/_/g, ' ')} (${offTxt(tzOff(z, Date.now()))})`;
-let TZ = read('tz'), device = Intl.DateTimeFormat().resolvedOptions().timeZone;
-if (!TZ || !validTz(TZ)) TZ = validTz(device) ? device : 'Asia/Jakarta';
+let TZ = read('tz'); // default WIB; visitors can pick another zone
+if (!TZ || !validTz(TZ)) TZ = 'Asia/Jakarta';
 
 const hm = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(Math.round(x % 60)).padStart(2, '0');
 // minute-of-WIB-day -> text in viewer tz; sh = viewer offset minus WIB; mark adds +1d/-1d when the date differs

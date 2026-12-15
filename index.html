@@ -25,18 +25,22 @@
   h1{font-size:1.2rem;margin:0}
   .sub{margin:0;font-size:.875rem;color:var(--mute)}
   .note{font-size:.75rem;color:var(--mute);margin:8px 0 0}
-  .ctl{display:flex;gap:8px;margin-top:12px}
+  .ctl{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;text-align:center}
+  .ctl label{font-size:.75rem;font-weight:600;color:var(--mute)}
+  .ctl .note{margin:0;max-width:520px}
+  .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
   button,select{font:inherit;color:var(--ink)}
-  .ctl select,.ctl button,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;min-height:36px}
-  .ctl select{flex:0 1 300px;min-width:0}
+  .ctl select,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;min-height:36px}
+  .ctl select{width:min(100%,320px);text-align:center}
   button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .next{margin-top:14px;padding:12px 14px;width:fit-content;max-width:100%;min-width:min(100%,260px);border-left:4px solid var(--freeBar);font-size:.9rem}
   .next b{display:block;font-size:1rem}
   sup{font-size:.6em;color:var(--mute)}
-  .tabs{display:inline-flex;background:var(--tabbg);border-radius:999px;padding:3px;margin:14px 0 10px}
-  .tabs button{border:0;background:none;padding:7px 16px;border-radius:999px;font-size:.85rem;color:var(--mute);cursor:pointer}
-  .tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0003}
+  .seg{display:inline-flex;background:var(--tabbg);border-radius:999px;padding:3px}
+  .seg.tabs{margin:14px 0 10px}
+  .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:.85rem;color:var(--mute);cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0003}
   .nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
   .nav .m{flex:1;font-weight:600;font-size:.95rem}
   #cal{height:min(72vh,640px);overflow:auto;position:relative}
@@ -97,15 +101,18 @@ const CONFIG = {
   <div class="top"><div class="av" id="av"></div><div><h1 id="name"></h1><p class="sub" id="subject"></p></div></div>
 
   <div class="ctl">
-    <select id="tz" data-a="tzl"></select>
-    <button id="lang"></button>
-    <button id="theme"></button>
+    <label for="tz" data-i="tzl"></label>
+    <select id="tz"></select>
+    <p class="note" id="tznote"></p>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Bahasa / Language"><button id="l-id" aria-pressed="false">Bahasa Indonesia</button><button id="l-en" aria-pressed="false">English</button></div>
+      <div class="seg" role="group" aria-label="Tema / Theme"><button id="th-light" aria-pressed="false" data-i="light"></button><button id="th-dark" aria-pressed="false" data-i="dark"></button></div>
+    </div>
   </div>
-  <p class="note" id="tznote"></p>
 
   <div class="card next" id="next" aria-live="polite"></div>
 
-  <div class="tabs"><button id="t-cal" aria-pressed="true" data-i="cal"></button><button id="t-list" aria-pressed="false" data-i="free"></button></div>
+  <div class="seg tabs"><button id="t-cal" aria-pressed="true" data-i="cal"></button><button id="t-list" aria-pressed="false" data-i="free"></button></div>
 
   <div class="card" id="calwrap">
     <div class="nav">
@@ -147,7 +154,7 @@ const T = {
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
     fail: 'Could not load the schedule. Check your connection and try again.', retry: 'Retry', unavail: 'Schedule unavailable.',
-    region: 'Schedule, scrollable', tzl: 'Time zone', langBtn: 'Bahasa Indonesia', themeBtn: 'Toggle dark mode',
+    region: 'Schedule, scrollable', tzl: 'Time zone', light: '☀️ Light Mode', dark: '🌙 Dark Mode',
   },
   id: {
     title: 'Jadwal Les Privat', sub: n => `sesi ${n} menit`, or: 'atau',
@@ -160,7 +167,7 @@ const T = {
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
     fail: 'Gagal memuat jadwal. Periksa koneksi internet lalu coba lagi.', retry: 'Coba lagi', unavail: 'Jadwal tidak tersedia.',
-    region: 'Jadwal, bisa digulir', tzl: 'Zona waktu', langBtn: 'English', themeBtn: 'Ganti mode gelap',
+    region: 'Jadwal, bisa digulir', tzl: 'Zona waktu', light: '☀️ Mode Terang', dark: '🌙 Mode Gelap',
   },
 };
 let lang = read('lang') || 'id'; // default Indonesian; visitors can switch
@@ -176,11 +183,17 @@ function tzOff(tz, ts) { // minutes east of UTC at instant ts
     .formatToParts(ts).forEach(p => o[p.type] = +p.value);
   return Math.round((Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute) - Math.floor(ts / 6e4) * 6e4) / 6e4);
 }
-const validTz = z => { try { new Intl.DateTimeFormat(undefined, { timeZone: z }); return true; } catch (e) { return false; } };
 const offTxt = o => 'UTC' + (o < 0 ? '−' : '+') + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : '');
-const tzName = z => `${z === 'Asia/Calcutta' ? 'Asia/Kolkata' : z.replace(/_/g, ' ')} (${offTxt(tzOff(z, Date.now()))})`;
+// Short list of popular zones (Indonesia first). Add a line here to offer another city.
+const ZONES = [
+  ['Asia/Jakarta', 'WIB · Jakarta'], ['Asia/Makassar', 'WITA · Makassar, Bali'], ['Asia/Jayapura', 'WIT · Jayapura'],
+  ['Asia/Singapore', 'Singapore / Malaysia'], ['Asia/Kolkata', 'India'], ['Asia/Dubai', 'Dubai (UAE)'], ['Asia/Riyadh', 'Saudi Arabia'],
+  ['Asia/Shanghai', 'China / Hong Kong'], ['Asia/Tokyo', 'Japan'], ['Australia/Sydney', 'Sydney'],
+  ['Europe/London', 'London'], ['Europe/Paris', 'Europe (Paris, Amsterdam)'], ['America/New_York', 'New York'], ['America/Los_Angeles', 'Los Angeles'],
+];
+const zoneLabel = z => `${ZONES.find(x => x[0] === z)[1]} (${offTxt(tzOff(z, Date.now()))})`;
 let TZ = read('tz'); // default WIB; visitors can pick another zone
-if (!TZ || !validTz(TZ)) TZ = 'Asia/Jakarta';
+if (!ZONES.some(x => x[0] === TZ)) TZ = 'Asia/Jakarta';
 
 const hm = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(Math.round(x % 60)).padStart(2, '0');
 // minute-of-WIB-day -> text in viewer tz; sh = viewer offset minus WIB; mark adds +1d/-1d when the date differs
@@ -300,32 +313,26 @@ function applyText() {
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
   $('subject').textContent = CONFIG.SUBJECT[lang] + ' · ' + t('sub', CONFIG.DURATIONS.join(' ' + t('or') + ' '));
-  $('lang').textContent = lang === 'en' ? 'ID' : 'EN'; $('lang').setAttribute('aria-label', t('langBtn'));
-  $('theme').setAttribute('aria-label', t('themeBtn'));
-  $('tznote').textContent = t('tzNote', tzName(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');
+  $('l-id').setAttribute('aria-pressed', lang === 'id'); $('l-en').setAttribute('aria-pressed', lang === 'en');
+  $('tznote').textContent = t('tzNote', zoneLabel(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');
   if (data) render();
   if (errShown) showError();
 }
 function applyTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
-  $('theme').textContent = dark ? '☀️' : '🌙';
+  $('th-light').setAttribute('aria-pressed', !dark); $('th-dark').setAttribute('aria-pressed', dark);
   $('tc').content = dark ? '#111827' : '#2563eb';
 }
 function buildZones() {
-  let zs; try { zs = Intl.supportedValuesOf('timeZone'); } catch (e) { zs = ['Asia/Jakarta','Asia/Kolkata','Asia/Singapore','Asia/Dubai','Asia/Tokyo','Europe/London','Europe/Paris','America/New_York','America/Los_Angeles','Australia/Sydney','Pacific/Auckland']; }
-  zs = [...new Set([...zs, 'Asia/Jakarta', TZ])];
-  const now = Date.now();
-  $('tz').innerHTML = zs.map(z => [tzOff(z, now), z]).sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]))
-    .map(([o, z]) => `<option value="${z}">(${offTxt(o)}) ${z === 'Asia/Calcutta' ? 'Asia/Kolkata (India)' : z.replace(/_/g, ' ')}</option>`).join('');
+  $('tz').innerHTML = ZONES.map(([z]) => `<option value="${z}">${zoneLabel(z)}</option>`).join('');
   $('tz').value = TZ;
 }
 
 $('tz').onchange = () => { TZ = $('tz').value; store('tz', TZ); applyText(); };
-$('lang').onclick = () => { lang = lang === 'en' ? 'id' : 'en'; store('lang', lang); applyText(); };
-$('theme').onclick = () => {
-  const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
-  store('theme', r.dataset.theme); applyTheme();
-};
+const setLang = l => () => { lang = l; store('lang', l); applyText(); };
+const setTheme = m => () => { document.documentElement.dataset.theme = m; store('theme', m); applyTheme(); };
+$('l-id').onclick = setLang('id'); $('l-en').onclick = setLang('en');
+$('th-light').onclick = setTheme('light'); $('th-dark').onclick = setTheme('dark');
 $('t-cal').onclick = () => setView('cal');
 $('t-list').onclick = () => setView('list');
 $('prev').onclick = () => step(-1);

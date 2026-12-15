@@ -27,15 +27,13 @@
   .note{font-size:.75rem;color:var(--mute);margin:8px 0 0}
   .ctl{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;text-align:center}
   .ctl label{font-size:.75rem;font-weight:600;color:var(--mute)}
-  .ctl .note{margin:0;max-width:520px}
+  .ctl .note{margin:0;max-width:520px;font-size:.85rem}
   .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
   button,select{font:inherit;color:var(--ink)}
   .ctl select,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;min-height:36px}
   .ctl select{width:min(100%,320px);text-align:center}
   button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .next{margin-top:14px;padding:12px 14px;width:fit-content;max-width:100%;min-width:min(100%,260px);border-left:4px solid var(--freeBar);font-size:.9rem}
-  .next b{display:block;font-size:1rem}
   sup{font-size:.6em;color:var(--mute)}
   .seg{display:inline-flex;background:var(--tabbg);border-radius:999px;padding:3px}
   .seg.tabs{margin:14px 0 10px}
@@ -79,8 +77,13 @@
   .chip.tent{background:var(--tent);color:var(--tentInk);border:1px dashed var(--tentBar);text-decoration:none}
   .row.muted .st{font-size:.85rem;color:var(--mute);align-self:center}
   .msg{margin-top:10px;padding:12px 14px;font-size:.875rem;display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #ef4444}
-  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.75rem;margin-top:12px}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:1rem;margin-top:14px}
+  .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:middle;margin-right:6px}
+  .foot{font-size:.95rem;color:var(--mute);margin:12px 0 0;line-height:1.5}
+  .contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:6px;font-size:.95rem}
+  .contact b{font-size:1rem}
+  .wa{background:#15803d;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:9px 18px;font-size:.95rem}
+  .wa:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 </style>
 <script>
 // apply saved/system theme before first paint (no flash)
@@ -113,9 +116,11 @@ const CONFIG = {
       <div class="seg" role="group" aria-label="Bahasa / Language"><button id="l-id" aria-pressed="false">Bahasa Indonesia</button><button id="l-en" aria-pressed="false">English</button></div>
       <div class="seg" role="group" aria-label="Tema / Theme"><button id="th-light" aria-pressed="false" data-i="light"></button><button id="th-dark" aria-pressed="false" data-i="dark"></button></div>
     </div>
+    <div class="contact" id="contact" hidden>
+      <span><span data-i="contact"></span> <b id="wanum"></b></span>
+      <a class="wa" id="wa" target="_blank" rel="noopener" data-i="chat"></a>
+    </div>
   </div>
-
-  <div class="card next" id="next" aria-live="polite"></div>
 
   <div class="seg tabs"><button id="t-cal" aria-pressed="true" data-i="cal"></button><button id="t-list" aria-pressed="false" data-i="free"></button></div>
 
@@ -138,7 +143,7 @@ const CONFIG = {
     <span><i style="background:var(--tentBar)"></i><span data-i="tentL"></span></span>
     <span><i style="background:var(--offB)"></i><span data-i="off"></span></span>
   </div>
-  <p class="note"><span id="viewtxt"></span> <span id="upd"></span></p>
+  <p class="foot"><span id="viewtxt"></span> <span id="upd"></span></p>
 </main>
 <script>
 const DAY = 864e5, WIB = 7 * 36e5, HP = CONFIG.HOUR_PX, S = CONFIG.START * 60, E = CONFIG.END * 60;
@@ -158,7 +163,7 @@ const T = {
     cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
     avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Day off',
     view: 'View-only page.', viewWa: 'View-only page. Tap a yellow slot to ask about it on WhatsApp.',
-    tent: 'Tentative', tentL: 'Tentative (tap to ask)',
+    tent: 'Tentative', tentL: 'Tentative (tap to ask)', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
     waMsg: (day, r) => `Hello, I'd like to ask whether the tentative slot on ${day}, ${r} WIB is still available?`, upd: t => `Updated ${t}.`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
@@ -173,7 +178,7 @@ const T = {
     cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
     avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Libur',
     view: 'Halaman ini hanya untuk melihat jadwal.', viewWa: 'Halaman ini untuk melihat jadwal. Ketuk slot kuning untuk bertanya lewat WhatsApp.',
-    tent: 'Belum Fix', tentL: 'Belum fix (ketuk untuk tanya)',
+    tent: 'Belum Fix', tentL: 'Belum fix (ketuk untuk tanya)', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
     waMsg: (day, r) => `Halo, saya ingin menanyakan apakah slot ${day} pukul ${r} WIB yang berstatus "Belum Fix" masih bisa diambil?`, upd: t => `Diperbarui ${t}.`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
@@ -256,15 +261,7 @@ const tentTag = (u, cls) => u ? [`a href="${u}" target="_blank" rel="noopener" c
 
 function render() {
   const days = lastDays = model(), now = Date.now(), c = $('cal');
-  const label = d => wd(d.dow) + ', ' + d.date + ' ' + mo(d.mon);
   const join = ' ' + t('or') + ' ';
-
-  const nx = days.find(d => d.gaps.length);
-  if (nx) {
-    const [a, z] = nx.gaps[0], ts = nx.mid + a * 6e4, lo = tzOff(TZ, ts);
-    const ld = new Date(ts + lo * 6e4), key = x => new Date(x + tzOff(TZ, x) * 6e4).toISOString().slice(0, 10);
-    $('next').innerHTML = `<b>${t('next')}</b>${wd(ld.getUTCDay())}, ${ld.getUTCDate()} ${mo(ld.getUTCMonth())}${key(ts) === key(now) ? ' ' + t('todayP') : ''} · ${fmt(a, nx.sh, false)}–${fmt(z, nx.sh, false)}`;
-  } else $('next').innerHTML = `<b>${t('none', CONFIG.DAYS_AHEAD)}</b>${t('later')}`;
 
   const H = (E - S) / 60 * HP, o = (Math.ceil(S / 60) * 60 - S) / 60 * HP;
   const perView = c.clientWidth >= 640 ? 7 : c.clientWidth >= 480 ? 5 : 3.5;
@@ -326,7 +323,7 @@ function showError() {
   m.innerHTML = `<span>${data ? t('failK', hm(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4))) : t('fail')}</span><button>${t('retry')}</button>`;
   m.querySelector('button').onclick = load;
   m.hidden = false;
-  if (!data) { $('cal').innerHTML = ''; $('next').innerHTML = t('unavail'); }
+  if (!data) $('cal').innerHTML = '';
 }
 
 async function load() {
@@ -348,6 +345,7 @@ function applyText() {
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
   $('subject').textContent = CONFIG.SUBJECT[lang] + ' · ' + t('sub', CONFIG.DURATIONS.join(' ' + t('or') + ' '));
   $('viewtxt').textContent = t(WA_OK ? 'viewWa' : 'view');
+  $('contact').hidden = !WA_OK; $('wanum').textContent = '+' + CONFIG.WA; $('wa').href = 'https://wa.me/' + CONFIG.WA;
   $('l-id').setAttribute('aria-pressed', lang === 'id'); $('l-en').setAttribute('aria-pressed', lang === 'en');
   $('tznote').textContent = t('tzNote', zoneLabel(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');
   if (data) render();

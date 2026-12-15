@@ -3,39 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2563eb" id="tc">
 <title>Tutoring Schedule</title>
+<meta name="description" content="Private math tutoring schedule / Jadwal les privat matematika.">
+<meta property="og:title" content="Private Math Tutoring: Schedule / Jadwal">
+<meta property="og:description" content="Open and booked times at a glance / Jam kosong dan terisi sekilas.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 <style>
-  body{margin:0;font-family:system-ui,sans-serif;background:#f8fafc;color:#1e293b}
-  main{max-width:640px;margin:0 auto;padding:16px}
-  h1{font-size:1.25rem;margin:0}
-  .sub{font-size:.875rem;color:#475569;margin:2px 0}
-  .note{font-size:.75rem;color:#64748b;margin:4px 0}
-  #cal{height:70vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff;margin-top:12px}
-  .grid{display:grid;width:max-content}
-  .head{position:sticky;top:0;z-index:3;background:#fff;text-align:center;font-size:.75rem;padding:6px 0;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0}
-  .head b{display:block;font-size:1.1rem}
-  .head.today b{color:#fff;background:#2563eb;border-radius:999px;width:1.9rem;line-height:1.9rem;margin:0 auto}
-  .corner{position:sticky;left:0;top:0;z-index:4;background:#fff;border-bottom:1px solid #e2e8f0}
-  .times{position:sticky;left:0;z-index:2;background:#fff;position:sticky}
-  .times span{position:absolute;right:4px;font-size:.65rem;color:#64748b;transform:translateY(-50%)}
-  .col{position:relative;border-left:1px solid #e2e8f0;background-color:#ecfdf5;
-       background-image:linear-gradient(to bottom,transparent calc(var(--h) - 1px),#bbf7d0 calc(var(--h) - 1px));background-size:100% var(--h)}
-  .col.off{background:#fee2e2}
-  .col.off em{display:block;text-align:center;font-size:.75rem;color:#b91c1c;margin-top:10px;font-style:normal}
-  .blk{position:absolute;left:3px;right:3px;border-radius:4px;background:#cbd5e1;color:#475569;font-size:.7rem;padding:2px 4px;box-sizing:border-box;overflow:hidden}
-  .past{position:absolute;left:0;right:0;top:0;background:rgba(255,255,255,.65);z-index:1}
-  .legend{display:flex;gap:16px;font-size:.75rem;margin-top:12px}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+  :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--blue:#2563eb;--tabbg:#e2e8f0;
+        --free:#dcfce7;--freeInk:#166534;--freeBar:#16a34a;--busy:#e2e8f0;--busyInk:#475569;--busyBar:#94a3b8;
+        --offA:#fee2e2;--offB:#fecaca;--offInk:#991b1b;--veil:rgba(255,255,255,.7);--sk1:#f1f5f9;--sk2:#e2e8f0;color-scheme:light}
+  :root[data-theme=dark]{--bg:#0b1220;--card:#111827;--ink:#e5e7eb;--mute:#94a3b8;--line:#273449;--blue:#3b82f6;--tabbg:#1f2937;
+        --free:#14532d;--freeInk:#bbf7d0;--freeBar:#22c55e;--busy:#334155;--busyInk:#cbd5e1;--busyBar:#64748b;
+        --offA:#3b1d1d;--offB:#4a2222;--offInk:#fca5a5;--veil:rgba(17,24,39,.72);--sk1:#111827;--sk2:#1f2937;color-scheme:dark}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  main{max-width:960px;margin:0 auto;padding:16px}
+  .top{display:flex;gap:12px;align-items:center}
+  .av{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2rem;flex:none}
+  h1{font-size:1.2rem;margin:0}
+  .sub{margin:0;font-size:.875rem;color:var(--mute)}
+  .note{font-size:.75rem;color:var(--mute);margin:8px 0 0}
+  .ctl{display:flex;gap:8px;margin-top:12px}
+  button,select{font:inherit;color:var(--ink)}
+  .ctl select,.ctl button,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;min-height:36px}
+  .ctl select{flex:1;min-width:0}
+  button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .next{margin-top:14px;padding:12px 14px;border-left:4px solid var(--freeBar);font-size:.9rem}
+  .next b{display:block;font-size:1rem}
+  sup{font-size:.6em;color:var(--mute)}
+  .tabs{display:inline-flex;background:var(--tabbg);border-radius:999px;padding:3px;margin:14px 0 10px}
+  .tabs button{border:0;background:none;padding:7px 16px;border-radius:999px;font-size:.85rem;color:var(--mute);cursor:pointer}
+  .tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0003}
+  .nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .nav .m{flex:1;font-weight:600;font-size:.95rem}
+  #cal{height:min(72vh,640px);overflow:auto;position:relative}
+  .grid{display:grid;width:max-content;grid-template-columns:48px repeat(var(--n),var(--cw))}
+  .head{position:sticky;top:0;z-index:5;background:var(--card);text-align:center;font-size:.72rem;padding:6px 0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);color:var(--mute)}
+  .head b{display:block;font-size:1.05rem;color:var(--ink);margin-top:2px}
+  .head.today b{color:#fff;background:var(--blue);border-radius:999px;width:1.9rem;line-height:1.9rem;margin:2px auto 0}
+  .corner{position:sticky;left:0;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line)}
+  .times{position:sticky;left:0;z-index:4;background:var(--card)}
+  .times span{position:absolute;right:6px;font-size:.65rem;color:var(--mute);transform:translateY(-50%)}
+  .col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% var(--hp);background-position:0 var(--o)}
+  .col.off{background:repeating-linear-gradient(45deg,var(--offA),var(--offA) 8px,var(--offB) 8px,var(--offB) 16px)}
+  .col.off em{display:block;text-align:center;font-size:.75rem;font-style:normal;font-weight:600;color:var(--offInk);margin-top:10px}
+  .gap,.blk{position:absolute;left:3px;right:3px;border-radius:6px;font-size:.68rem;padding:4px 6px;overflow:hidden;line-height:1.3}
+  .gap{background:var(--free);color:var(--freeInk);border-left:3px solid var(--freeBar)}
+  .gap b{display:block}
+  .gap sup{color:inherit;opacity:.8}
+  .blk{background:var(--busy);color:var(--busyInk);border-left:3px solid var(--busyBar)}
+  .veil{position:absolute;left:0;right:0;top:0;background:var(--veil);z-index:2}
+  .now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3}
+  .now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ef4444}
+  .sk{height:min(72vh,640px);background:linear-gradient(90deg,var(--sk1),var(--sk2),var(--sk1));background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+  .row{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+  .row:last-child{border-bottom:0}
+  .dt{width:64px;flex:none;font-size:.78rem;color:var(--mute)}
+  .dt b{display:block;color:var(--ink);font-size:1rem}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:var(--free);color:var(--freeInk);border-radius:8px;padding:6px 10px;font-size:.85rem;font-weight:600}
+  .chip small{display:block;font-weight:400;font-size:.7rem}
+  .chip sup{color:inherit;opacity:.8}
+  .row.muted .st{font-size:.85rem;color:var(--mute);align-self:center}
+  .msg{margin-top:10px;padding:12px 14px;font-size:.875rem;display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #ef4444}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.75rem;margin-top:12px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px}
 </style>
 <script>
+// apply saved/system theme before first paint (no flash)
+(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}
+  if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;})();
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbyl6r29vhMN80uH_aLrWKkexj9DLG6A-db0r1Wyfypf8O56sSSctfea_Z-hUxLT8UDQxA/exec',
   NAME: 'Rozy',
-  SUBJECT: 'Private Math Tutoring (Online)',
-  START: 7.5, END: 21,         // working hours (WIB); 7.5 = 07:30
-  DAYS: [1,2,3,4,5,6],         // active days: 0=Sun ... 6=Sat
-  DURATIONS: [60, 90],         // session lengths (minutes), shown in the note only
-  BUFFER: 15,                  // buffer around booked sessions (minutes)
+  SUBJECT: { en: 'Private Math Tutoring (Online)', id: 'Les Privat Matematika (Online)' },
+  START: 7.5, END: 21,         // working hours in WIB (Asia/Jakarta); 7.5 = 07:30
+  DAYS: [1,2,3,4,5,6],         // active days (WIB): 0=Sun ... 6=Sat
+  DURATIONS: [60, 90],         // session lengths (minutes)
+  BUFFER: 15,                  // break around booked sessions (minutes)
   DAYS_AHEAD: 21,
   HOUR_PX: 56,                 // height of one hour in the grid
 };
@@ -43,62 +94,256 @@ const CONFIG = {
 </head>
 <body>
 <main>
-  <h1 id="name"></h1>
-  <p class="sub" id="subject"></p>
-  <p class="note">All times are in WIB (Asia/Jakarta, UTC+7). Scroll sideways for more days.</p>
-  <p class="note" id="sess"></p>
-  <div id="cal"></div>
-  <p id="msg" class="note"></p>
-  <div class="legend">
-    <span><i style="background:#bbf7d0"></i>Available</span>
-    <span><i style="background:#cbd5e1"></i>Booked</span>
-    <span><i style="background:#fecaca"></i>Day off</span>
+  <div class="top"><div class="av" id="av"></div><div><h1 id="name"></h1><p class="sub" id="subject"></p></div></div>
+
+  <div class="ctl">
+    <select id="tz" data-a="tzl"></select>
+    <button id="lang"></button>
+    <button id="theme"></button>
   </div>
-  <p class="note" style="margin-top:16px">This page is view-only.</p>
+  <p class="note" id="tznote"></p>
+
+  <div class="card next" id="next" aria-live="polite"></div>
+
+  <div class="tabs"><button id="t-cal" aria-pressed="true" data-i="cal"></button><button id="t-list" aria-pressed="false" data-i="free"></button></div>
+
+  <div class="card" id="calwrap">
+    <div class="nav">
+      <button id="prev" data-a="prev">‹</button>
+      <div class="m" id="month"></div>
+      <button id="today" data-i="today"></button>
+      <button id="nxt" data-a="nxt">›</button>
+    </div>
+    <div id="cal" role="region" data-a="region" tabindex="0"><div class="sk"></div></div>
+  </div>
+  <div class="card" id="list" hidden></div>
+
+  <div class="card msg" id="msg" role="status" hidden></div>
+
+  <div class="legend">
+    <span><i style="background:var(--freeBar)"></i><span data-i="avail"></span></span>
+    <span><i style="background:var(--busyBar)"></i><span data-i="bookedL"></span></span>
+    <span><i style="background:var(--offB)"></i><span data-i="off"></span></span>
+  </div>
+  <p class="note"><span data-i="view"></span> <span id="upd"></span></p>
 </main>
 <script>
-const DAY = 864e5, WIB = 7 * 36e5, HP = CONFIG.HOUR_PX;
-const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAY = 864e5, WIB = 7 * 36e5, HP = CONFIG.HOUR_PX, S = CONFIG.START * 60, E = CONFIG.END * 60;
+const MIN = Math.min(...CONFIG.DURATIONS);
+const KEY = 'schedule-cache-v1';
 const $ = id => document.getElementById(id);
-$('name').textContent = CONFIG.NAME;
-$('subject').textContent = CONFIG.SUBJECT;
-$('sess').textContent = 'Sessions are ' + CONFIG.DURATIONS.join(' or ') + ' minutes. A green gap must fit your session length.';
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
-const t0 = Math.floor((Date.now() + WIB) / DAY) * DAY; // today's date (WIB) as UTC midnight
-const mins = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
-const H = (CONFIG.END - CONFIG.START) * HP;
-const y = m => (m - CONFIG.START * 60) / 60 * HP; // minutes-of-day -> px
+const T = {
+  en: {
+    title: 'Tutoring Schedule', sub: n => `sessions of ${n} min`, or: 'or',
+    tzNote: z => `Times are shown in ${z}.`,
+    shiftTip: 'Days are the tutor\'s days (WIB). "+1d" / "−1d" means the next / previous day for you.',
+    next: 'Next opening', todayP: '(today)', none: n => `No openings in the next ${n} days`, later: 'Please check back later.',
+    cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
+    avail: 'Available', booked: 'Booked', bookedL: 'Booked (incl. short break)', off: 'Day off',
+    view: 'View-only page.', upd: t => `Updated ${t}.`,
+    full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
+    failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
+    fail: 'Could not load the schedule. Check your connection and try again.', retry: 'Retry', unavail: 'Schedule unavailable.',
+    region: 'Schedule, scrollable', tzl: 'Time zone', langBtn: 'Bahasa Indonesia', themeBtn: 'Toggle dark mode',
+  },
+  id: {
+    title: 'Jadwal Les Privat', sub: n => `sesi ${n} menit`, or: 'atau',
+    tzNote: z => `Jam ditampilkan dalam ${z}.`,
+    shiftTip: 'Hari mengikuti hari tutor (WIB). "+1d" / "−1d" berarti hari berikutnya / sebelumnya di tempat Anda.',
+    next: 'Jam kosong terdekat', todayP: '(hari ini)', none: n => `Tidak ada jam kosong dalam ${n} hari ke depan`, later: 'Silakan cek lagi nanti.',
+    cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
+    avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi (termasuk jeda singkat)', off: 'Libur',
+    view: 'Halaman ini hanya untuk melihat jadwal.', upd: t => `Diperbarui ${t}.`,
+    full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
+    failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
+    fail: 'Gagal memuat jadwal. Periksa koneksi internet lalu coba lagi.', retry: 'Coba lagi', unavail: 'Jadwal tidak tersedia.',
+    region: 'Jadwal, bisa digulir', tzl: 'Zona waktu', langBtn: 'English', themeBtn: 'Ganti mode gelap',
+  },
+};
+let lang = read('lang') || ((navigator.language || '').toLowerCase().startsWith('id') ? 'id' : 'en');
+if (!T[lang]) lang = 'en';
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const wd = d => new Date(Date.UTC(2023, 0, 1 + d)).toLocaleDateString(lang, { weekday: 'short', timeZone: 'UTC' }); // 2023-01-01 is a Sunday
+const mo = m => new Date(Date.UTC(2023, m, 1)).toLocaleDateString(lang, { month: 'short', timeZone: 'UTC' });
 
-function render(data) {
-  $('msg').textContent = '';
-  const now = Date.now(), b = CONFIG.BUFFER * 6e4;
-  // pad each booked session by the buffer, then merge overlaps
-  const busy = data.busy.map(([s, e]) => [s - b, e + b]).sort((a, c) => a[0] - c[0]);
+// ---- time zones: all math stays in WIB minutes; only display is converted ----
+function tzOff(tz, ts) { // minutes east of UTC at instant ts
+  const o = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+    .formatToParts(ts).forEach(p => o[p.type] = +p.value);
+  return Math.round((Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute) - Math.floor(ts / 6e4) * 6e4) / 6e4);
+}
+const validTz = z => { try { new Intl.DateTimeFormat(undefined, { timeZone: z }); return true; } catch (e) { return false; } };
+const offTxt = o => 'UTC' + (o < 0 ? '−' : '+') + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : '');
+const tzName = z => `${z === 'Asia/Calcutta' ? 'Asia/Kolkata' : z.replace(/_/g, ' ')} (${offTxt(tzOff(z, Date.now()))})`;
+let TZ = read('tz'), device = Intl.DateTimeFormat().resolvedOptions().timeZone;
+if (!TZ || !validTz(TZ)) TZ = validTz(device) ? device : 'Asia/Jakarta';
+
+const hm = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(Math.round(x % 60)).padStart(2, '0');
+// minute-of-WIB-day -> text in viewer tz; sh = viewer offset minus WIB; mark adds +1d/-1d when the date differs
+function fmt(m, sh, mark = true) {
+  let x = m + sh, d = 0;
+  if (x < 0) { x += 1440; d = -1; } else if (x >= 1440) { x -= 1440; d = 1; }
+  return hm(x) + (mark && d ? `<sup>${d > 0 ? '+1d' : '−1d'}</sup>` : '');
+}
+const y = m => (m - S) / 60 * HP;
+
+let data = null, savedAt = 0, view = 'cal', cw = 84, first = true, lastDays = [], errShown = false;
+
+// One entry per tutor day (WIB): booked blocks and free gaps in minutes-of-WIB-day.
+function model() {
+  const now = Date.now(), b = CONFIG.BUFFER * 6e4, t0 = Math.floor((now + WIB) / DAY) * DAY;
   const merged = [];
-  busy.forEach(iv => { const l = merged[merged.length - 1]; l && iv[0] <= l[1] ? l[1] = Math.max(l[1], iv[1]) : merged.push([...iv]); });
-
-  let heads = '', cols = '', labels = '';
-  for (let h = Math.ceil(CONFIG.START); h <= CONFIG.END; h++) labels += `<span style="top:${y(h * 60)}px">${mins(h * 60)}</span>`;
-  for (let i = 0; i < CONFIG.DAYS_AHEAD; i++) {
-    const t = t0 + i * DAY, d = new Date(t), mid = t - WIB, key = d.toISOString().slice(0, 10);
-    heads += `<div class="head${i ? '' : ' today'}">${DN[d.getUTCDay()]}<b>${d.getUTCDate()}</b></div>`;
-    if (!CONFIG.DAYS.includes(d.getUTCDay()) || data.off.includes(key)) { cols += `<div class="col off" style="height:${H}px"><em>Day off</em></div>`; continue; }
-    let inner = '';
-    merged.forEach(([s, e]) => {
-      const a = Math.max((s - mid) / 6e4, CONFIG.START * 60), z = Math.min((e - mid) / 6e4, CONFIG.END * 60);
-      if (z > a) inner += `<div class="blk" style="top:${y(a)}px;height:${y(z) - y(a)}px">Booked</div>`;
-    });
-    const past = Math.min(Math.max(y((now - mid) / 6e4), 0), H);
-    if (past > 0) inner += `<div class="past" style="height:${past}px"></div>`;
-    cols += `<div class="col" style="height:${H}px">${inner}</div>`;
-  }
-  $('cal').innerHTML = `<div class="grid" style="--h:${HP}px;grid-template-columns:44px repeat(${CONFIG.DAYS_AHEAD},84px)">
-    <div class="corner"></div>${heads}<div class="times" style="height:${H}px">${labels}</div>${cols}</div>`;
+  data.busy.map(([s, e]) => [s - b, e + b]).sort((a, c) => a[0] - c[0]).forEach(iv => {
+    const l = merged[merged.length - 1];
+    l && iv[0] <= l[1] ? l[1] = Math.max(l[1], iv[1]) : merged.push([...iv]);
+  });
+  return Array.from({ length: CONFIG.DAYS_AHEAD }, (_, i) => {
+    const tt = t0 + i * DAY, d = new Date(tt), mid = tt - WIB, dow = d.getUTCDay();
+    const o = { i, dow, mid, date: d.getUTCDate(), mon: d.getUTCMonth(), yr: d.getUTCFullYear(), blocks: [], gaps: [],
+      sh: tzOff(TZ, mid + 12 * 36e5) - 420,
+      off: !CONFIG.DAYS.includes(dow) || data.off.includes(d.toISOString().slice(0, 10)) };
+    if (o.off) return o;
+    merged.forEach(([s, e]) => { const a = Math.max((s - mid) / 6e4, S), z = Math.min((e - mid) / 6e4, E); if (z > a) o.blocks.push([a, z]); });
+    let cur = Math.max(S, Math.ceil((now - mid) / 6e4 / 15) * 15); // never offer time that already passed
+    o.blocks.forEach(([a, z]) => { if (a - cur >= MIN) o.gaps.push([cur, a]); cur = Math.max(cur, z); });
+    if (E - cur >= MIN) o.gaps.push([cur, E]);
+    return o;
+  });
 }
 
-$('cal').innerHTML = '<div style="height:100%;background:#e2e8f0"></div>';
-fetch(CONFIG.API_URL).then(r => r.json()).then(render)
-  .catch(() => { $('cal').innerHTML = ''; $('msg').textContent = 'Could not load the schedule. Please refresh the page.'; });
+function render() {
+  const days = lastDays = model(), now = Date.now(), c = $('cal');
+  const label = d => wd(d.dow) + ', ' + d.date + ' ' + mo(d.mon);
+  const join = ' ' + t('or') + ' ';
+
+  const nx = days.find(d => d.gaps.length);
+  if (nx) {
+    const [a, z] = nx.gaps[0], ts = nx.mid + a * 6e4, lo = tzOff(TZ, ts);
+    const ld = new Date(ts + lo * 6e4), key = x => new Date(x + tzOff(TZ, x) * 6e4).toISOString().slice(0, 10);
+    $('next').innerHTML = `<b>${t('next')}</b>${wd(ld.getUTCDay())}, ${ld.getUTCDate()} ${mo(ld.getUTCMonth())}${key(ts) === key(now) ? ' ' + t('todayP') : ''} · ${fmt(a, nx.sh, false)}–${fmt(z, nx.sh, false)}`;
+  } else $('next').innerHTML = `<b>${t('none', CONFIG.DAYS_AHEAD)}</b>${t('later')}`;
+
+  const H = (E - S) / 60 * HP, o = (Math.ceil(S / 60) * 60 - S) / 60 * HP;
+  const perView = c.clientWidth >= 640 ? 7 : c.clientWidth >= 480 ? 5 : 3.5;
+  cw = Math.floor((c.clientWidth - 48) / perView);
+  let labels = '', heads = '', cols = '';
+  for (let h = Math.ceil(S / 60); h * 60 <= E; h++) labels += `<span style="top:${y(h * 60)}px">${fmt(h * 60, days[0].sh, false)}</span>`;
+  days.forEach(d => {
+    heads += `<div class="head${d.i ? '' : ' today'}">${wd(d.dow)}<b>${d.date}</b></div>`;
+    if (d.off) { cols += `<div class="col off" style="height:${H}px"><em>${t('off')}</em></div>`; return; }
+    let h = '';
+    d.blocks.forEach(([a, z]) => h += `<div class="blk" style="top:${y(a)}px;height:${y(z) - y(a)}px">${t('booked')}</div>`);
+    d.gaps.forEach(([a, z]) => h += `<div class="gap" style="top:${y(a)}px;height:${y(z) - y(a)}px"><b>${t('avail')}</b>${fmt(a, d.sh)}–${fmt(z, d.sh)}</div>`);
+    const nm = (now - d.mid) / 6e4;
+    if (nm > S) { h += `<div class="veil" style="height:${y(Math.min(nm, E))}px"></div>`; if (nm < E) h += `<div class="now" style="top:${y(nm)}px"></div>`; }
+    cols += `<div class="col" style="height:${H}px">${h}</div>`;
+  });
+  const sl = c.scrollLeft, st = c.scrollTop;
+  c.innerHTML = `<div class="grid" style="--hp:${HP}px;--o:${o}px;--n:${days.length};--cw:${cw}px"><div class="corner"></div>${heads}<div class="times" style="height:${H}px">${labels}</div>${cols}</div>`;
+  if (first) { first = false; goNow(); } else { c.scrollLeft = sl; c.scrollTop = st; }
+  updateMonth();
+
+  $('list').innerHTML = days.map(d => {
+    const dt = `<div class="dt"><b>${wd(d.dow)}</b>${d.date} ${mo(d.mon)}${d.i ? '' : '<br>' + t('today')}</div>`;
+    if (d.off) return `<div class="row muted">${dt}<span class="st">${t('off')}</span></div>`;
+    if (!d.gaps.length) return `<div class="row muted">${dt}<span class="st">${d.i ? t('full') : t('noToday')}</span></div>`;
+    return `<div class="row">${dt}<div class="chips">${d.gaps.map(([a, z]) =>
+      `<span class="chip">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join))}</small></span>`).join('')}</div></div>`;
+  }).join('');
+
+  $('upd').textContent = savedAt ? t('upd', fmt(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4), 0, false)) : '';
+}
+
+function goNow() {
+  const c = $('cal'), nm = (Date.now() - lastDays[0].mid) / 6e4;
+  c.scrollLeft = 0;
+  c.scrollTop = nm > S && nm < E ? Math.max(0, y(nm) - HP) : 0;
+}
+function updateMonth() {
+  const d = lastDays[Math.min(lastDays.length - 1, Math.floor($('cal').scrollLeft / cw + .3))];
+  if (d) $('month').textContent = new Date(Date.UTC(d.yr, d.mon, 1)).toLocaleDateString(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+function step(dir) { const c = $('cal'); c.scrollBy({ left: dir * cw * Math.max(1, Math.floor((c.clientWidth - 48) / cw)), behavior: 'smooth' }); }
+function setView(v) {
+  view = v;
+  $('calwrap').hidden = v !== 'cal'; $('list').hidden = v !== 'list';
+  $('t-cal').setAttribute('aria-pressed', v === 'cal'); $('t-list').setAttribute('aria-pressed', v === 'list');
+}
+
+function showError() {
+  const m = $('msg'); errShown = true;
+  m.innerHTML = `<span>${data ? t('failK', hm(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4))) : t('fail')}</span><button>${t('retry')}</button>`;
+  m.querySelector('button').onclick = load;
+  m.hidden = false;
+  if (!data) { $('cal').innerHTML = ''; $('next').innerHTML = t('unavail'); }
+}
+
+async function load() {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);
+  try {
+    const j = await (await fetch(CONFIG.API_URL, { signal: ac.signal })).json();
+    if (!Array.isArray(j.busy) || !Array.isArray(j.off)) throw new Error('bad data');
+    data = j; savedAt = Date.now();
+    store('schedule-cache-v1', JSON.stringify({ savedAt, data }));
+    errShown = false; $('msg').hidden = true; render();
+  } catch (e) { showError(); }
+  finally { clearTimeout(to); }
+}
+
+// ---- language / time zone / theme controls ----
+function applyText() {
+  document.documentElement.lang = lang; document.title = t('title');
+  document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
+  document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
+  $('subject').textContent = CONFIG.SUBJECT[lang] + ' · ' + t('sub', CONFIG.DURATIONS.join(' ' + t('or') + ' '));
+  $('lang').textContent = lang === 'en' ? 'ID' : 'EN'; $('lang').setAttribute('aria-label', t('langBtn'));
+  $('theme').setAttribute('aria-label', t('themeBtn'));
+  $('tznote').textContent = t('tzNote', tzName(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');
+  if (data) render();
+  if (errShown) showError();
+}
+function applyTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('theme').textContent = dark ? '☀️' : '🌙';
+  $('tc').content = dark ? '#111827' : '#2563eb';
+}
+function buildZones() {
+  let zs; try { zs = Intl.supportedValuesOf('timeZone'); } catch (e) { zs = ['Asia/Jakarta','Asia/Kolkata','Asia/Singapore','Asia/Dubai','Asia/Tokyo','Europe/London','Europe/Paris','America/New_York','America/Los_Angeles','Australia/Sydney','Pacific/Auckland']; }
+  zs = [...new Set([...zs, 'Asia/Jakarta', TZ])];
+  const now = Date.now();
+  $('tz').innerHTML = zs.map(z => [tzOff(z, now), z]).sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]))
+    .map(([o, z]) => `<option value="${z}">(${offTxt(o)}) ${z === 'Asia/Calcutta' ? 'Asia/Kolkata (India)' : z.replace(/_/g, ' ')}</option>`).join('');
+  $('tz').value = TZ;
+}
+
+$('tz').onchange = () => { TZ = $('tz').value; store('tz', TZ); applyText(); };
+$('lang').onclick = () => { lang = lang === 'en' ? 'id' : 'en'; store('lang', lang); applyText(); };
+$('theme').onclick = () => {
+  const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+  store('theme', r.dataset.theme); applyTheme();
+};
+$('t-cal').onclick = () => setView('cal');
+$('t-list').onclick = () => setView('list');
+$('prev').onclick = () => step(-1);
+$('nxt').onclick = () => step(1);
+$('today').onclick = goNow;
+$('cal').addEventListener('scroll', updateMonth, { passive: true });
+window.addEventListener('resize', () => data && render());
+setInterval(() => data && render(), 6e4); // keeps the "now" line and past-time shading current
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - savedAt > 6e4) load(); });
+
+$('name').textContent = CONFIG.NAME; $('av').textContent = CONFIG.NAME[0];
+buildZones(); applyTheme();
+try { // show the last saved schedule instantly while fresh data loads
+  const c = JSON.parse(read(KEY));
+  if (c && Date.now() - c.savedAt < DAY) { data = c.data; savedAt = c.savedAt; }
+} catch (e) {}
+applyText();
+load();
 </script>
 </body>
 </html>

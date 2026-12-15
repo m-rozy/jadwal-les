@@ -80,7 +80,12 @@
   .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:1rem;margin-top:14px}
   .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:middle;margin-right:6px}
   .foot{font-size:.95rem;color:var(--mute);margin:12px 0 0;line-height:1.5}
-  .contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:6px;font-size:.95rem}
+  .bar{margin-top:12px}
+  .set{margin-top:10px}
+  .set summary{cursor:pointer;font-size:.9rem;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .set .ctl{margin-top:6px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .tentnote{margin:0 0 10px;padding:10px 12px;font-size:.9rem;line-height:1.45;background:var(--tent);color:var(--tentInk);border:1px dashed var(--tentBar);border-radius:10px}
+  .contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:18px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.95rem}
   .contact b{font-size:1rem}
   .wa{background:#15803d;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:9px 18px;font-size:.95rem}
   .wa:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -108,21 +113,21 @@ const CONFIG = {
 <main>
   <div class="top"><div class="av" id="av"></div><div><h1 id="name"></h1><p class="sub" id="subject"></p></div></div>
 
-  <div class="ctl">
-    <label for="tz" data-i="tzl"></label>
-    <select id="tz"></select>
-    <p class="note" id="tznote"></p>
-    <div class="opts">
-      <div class="seg" role="group" aria-label="Bahasa / Language"><button id="l-id" aria-pressed="false">Bahasa Indonesia</button><button id="l-en" aria-pressed="false">English</button></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Bahasa / Language"><button id="l-id" aria-pressed="false">Bahasa Indonesia</button><button id="l-en" aria-pressed="false">English</button></div>
+  </div>
+  <details class="set">
+    <summary id="tzsum"></summary>
+    <div class="ctl">
+      <label for="tz" data-i="tzl"></label>
+      <select id="tz"></select>
+      <p class="note" id="tznote"></p>
       <div class="seg" role="group" aria-label="Tema / Theme"><button id="th-light" aria-pressed="false" data-i="light"></button><button id="th-dark" aria-pressed="false" data-i="dark"></button></div>
     </div>
-    <div class="contact" id="contact" hidden>
-      <span><span data-i="contact"></span> <b id="wanum"></b></span>
-      <a class="wa" id="wa" target="_blank" rel="noopener" data-i="chat"></a>
-    </div>
-  </div>
+  </details>
 
-  <div class="seg tabs"><button id="t-cal" aria-pressed="true" data-i="cal"></button><button id="t-list" aria-pressed="false" data-i="free"></button></div>
+  <div class="seg tabs"><button id="t-cal" aria-pressed="false" data-i="cal"></button><button id="t-list" aria-pressed="true" data-i="free"></button></div>
+  <p class="tentnote" id="tentnote" hidden></p>
 
   <div class="card" id="calwrap">
     <div class="nav">
@@ -142,6 +147,10 @@ const CONFIG = {
     <span><i style="background:var(--busyBar)"></i><span data-i="bookedL"></span></span>
     <span><i style="background:var(--tentBar)"></i><span data-i="tentL"></span></span>
     <span><i style="background:var(--offB)"></i><span data-i="off"></span></span>
+  </div>
+  <div class="contact" id="contact" hidden>
+    <span><span data-i="contact"></span> <b id="wanum"></b></span>
+    <a class="wa" id="wa" target="_blank" rel="noopener" data-i="chat"></a>
   </div>
   <p class="foot"><span id="viewtxt"></span> <span id="upd"></span></p>
 </main>
@@ -163,6 +172,7 @@ const T = {
     cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
     avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Day off',
     view: 'View-only page.', viewWa: 'View-only page. Tap a yellow slot to ask about it on WhatsApp.',
+    change: 'Change', tentNote: '"Tentative" = not confirmed yet. Tap a yellow slot to ask on WhatsApp whether it is still available.',
     tent: 'Tentative', tentL: 'Tentative (tap to ask)', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
     waMsg: (day, r) => `Hello, I'd like to ask whether the tentative slot on ${day}, ${r} WIB is still available?`, upd: t => `Updated ${t}.`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
@@ -178,6 +188,7 @@ const T = {
     cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
     avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Libur',
     view: 'Halaman ini hanya untuk melihat jadwal.', viewWa: 'Halaman ini untuk melihat jadwal. Ketuk slot kuning untuk bertanya lewat WhatsApp.',
+    change: 'Ubah', tentNote: '"Belum Fix" = belum pasti terisi. Ketuk slot kuning untuk menanyakan lewat WhatsApp apakah masih bisa diambil.',
     tent: 'Belum Fix', tentL: 'Belum fix (ketuk untuk tanya)', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
     waMsg: (day, r) => `Halo, saya ingin menanyakan apakah slot ${day} pukul ${r} WIB yang berstatus "Belum Fix" masih bisa diambil?`, upd: t => `Diperbarui ${t}.`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
@@ -262,10 +273,11 @@ const tentTag = (u, cls) => u ? [`a href="${u}" target="_blank" rel="noopener" c
 function render() {
   const days = lastDays = model(), now = Date.now(), c = $('cal');
   const join = ' ' + t('or') + ' ';
+  $('tentnote').textContent = t('tentNote'); $('tentnote').hidden = !days.some(d => d.tent.length);
 
   const H = (E - S) / 60 * HP, o = (Math.ceil(S / 60) * 60 - S) / 60 * HP;
   const perView = c.clientWidth >= 640 ? 7 : c.clientWidth >= 480 ? 5 : 3.5;
-  cw = Math.floor((c.clientWidth - 48) / perView);
+  cw = Math.floor(((c.clientWidth || 343) - 48) / perView); // calendar may be hidden (list view): width 0
   let labels = '', heads = '', cols = '';
   for (let h = Math.ceil(S / 60); h * 60 <= E; h++) labels += `<span style="top:${y(h * 60)}px">${fmt(h * 60, days[0].sh, false)}</span>`;
   days.forEach(d => {
@@ -284,7 +296,7 @@ function render() {
   });
   const sl = c.scrollLeft, st = c.scrollTop;
   c.innerHTML = `<div class="grid" style="--hp:${HP}px;--o:${o}px;--n:${days.length};--cw:${cw}px"><div class="corner"></div>${heads}<div class="times" style="height:${H}px">${labels}</div>${cols}</div>`;
-  if (first) { first = false; goNow(); } else { c.scrollLeft = sl; c.scrollTop = st; }
+  if (first) { if (c.clientWidth) { first = false; goNow(); } } else { c.scrollLeft = sl; c.scrollTop = st; }
   updateMonth();
 
   $('list').innerHTML = days.map(d => {
@@ -316,6 +328,7 @@ function setView(v) {
   view = v;
   $('calwrap').hidden = v !== 'cal'; $('list').hidden = v !== 'list';
   $('t-cal').setAttribute('aria-pressed', v === 'cal'); $('t-list').setAttribute('aria-pressed', v === 'list');
+  if (v === 'cal' && data) render(); // the calendar can only be measured once it is visible
 }
 
 function showError() {
@@ -345,6 +358,7 @@ function applyText() {
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
   $('subject').textContent = CONFIG.SUBJECT[lang] + ' · ' + t('sub', CONFIG.DURATIONS.join(' ' + t('or') + ' '));
   $('viewtxt').textContent = t(WA_OK ? 'viewWa' : 'view');
+  $('tzsum').textContent = '🕒 ' + zoneLabel(TZ) + ' · ⚙️ ' + t('change');
   $('contact').hidden = !WA_OK; $('wanum').textContent = '+' + CONFIG.WA; $('wa').href = 'https://wa.me/' + CONFIG.WA;
   $('l-id').setAttribute('aria-pressed', lang === 'id'); $('l-en').setAttribute('aria-pressed', lang === 'en');
   $('tznote').textContent = t('tzNote', zoneLabel(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');
@@ -382,6 +396,7 @@ try { // show the last saved schedule instantly while fresh data loads
   const c = JSON.parse(read(KEY));
   if (c && Date.now() - c.savedAt < DAY) { data = c.data; savedAt = c.savedAt; }
 } catch (e) {}
+setView(matchMedia('(max-width: 639px)').matches ? 'list' : 'cal'); // phones start on the simple list
 applyText();
 load();
 </script>

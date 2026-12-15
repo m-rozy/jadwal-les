@@ -28,10 +28,10 @@
   .ctl{display:flex;gap:8px;margin-top:12px}
   button,select{font:inherit;color:var(--ink)}
   .ctl select,.ctl button,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;min-height:36px}
-  .ctl select{flex:1;min-width:0}
+  .ctl select{flex:0 1 300px;min-width:0}
   button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .next{margin-top:14px;padding:12px 14px;border-left:4px solid var(--freeBar);font-size:.9rem}
+  .next{margin-top:14px;padding:12px 14px;width:fit-content;max-width:100%;min-width:min(100%,260px);border-left:4px solid var(--freeBar);font-size:.9rem}
   .next b{display:block;font-size:1rem}
   sup{font-size:.6em;color:var(--mute)}
   .tabs{display:inline-flex;background:var(--tabbg);border-radius:999px;padding:3px;margin:14px 0 10px}
@@ -42,8 +42,8 @@
   #cal{height:min(72vh,640px);overflow:auto;position:relative}
   .grid{display:grid;width:max-content;grid-template-columns:48px repeat(var(--n),var(--cw))}
   .head{position:sticky;top:0;z-index:5;background:var(--card);text-align:center;font-size:.72rem;padding:6px 0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);color:var(--mute)}
-  .head b{display:block;font-size:1.05rem;color:var(--ink);margin-top:2px}
-  .head.today b{color:#fff;background:var(--blue);border-radius:999px;width:1.9rem;line-height:1.9rem;margin:2px auto 0}
+  .head b{display:block;font-size:1.05rem;color:var(--ink);width:1.9rem;line-height:1.9rem;margin:2px auto 0;border-radius:999px}
+  .head.today b{color:#fff;background:var(--blue)}
   .corner{position:sticky;left:0;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line)}
   .times{position:sticky;left:0;z-index:4;background:var(--card)}
   .times span{position:absolute;right:6px;font-size:.65rem;color:var(--mute);transform:translateY(-50%)}
@@ -77,7 +77,7 @@
 <script>
 // apply saved/system theme before first paint (no flash)
 (function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}
-  if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  if(!t)t='light'; // default light; visitors can toggle
   document.documentElement.dataset.theme=t;})();
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbyl6r29vhMN80uH_aLrWKkexj9DLG6A-db0r1Wyfypf8O56sSSctfea_Z-hUxLT8UDQxA/exec',

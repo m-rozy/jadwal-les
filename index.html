@@ -4,103 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tutoring Schedule</title>
-<script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 text-slate-800">
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#f8fafc;color:#1e293b}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  h1{font-size:1.25rem;margin:0}
+  .sub{font-size:.875rem;color:#475569;margin:2px 0}
+  .note{font-size:.75rem;color:#64748b;margin:4px 0}
+  #cal{height:70vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff;margin-top:12px}
+  .grid{display:grid;width:max-content}
+  .head{position:sticky;top:0;z-index:3;background:#fff;text-align:center;font-size:.75rem;padding:6px 0;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0}
+  .head b{display:block;font-size:1.1rem}
+  .head.today b{color:#fff;background:#2563eb;border-radius:999px;width:1.9rem;line-height:1.9rem;margin:0 auto}
+  .corner{position:sticky;left:0;top:0;z-index:4;background:#fff;border-bottom:1px solid #e2e8f0}
+  .times{position:sticky;left:0;z-index:2;background:#fff;position:sticky}
+  .times span{position:absolute;right:4px;font-size:.65rem;color:#64748b;transform:translateY(-50%)}
+  .col{position:relative;border-left:1px solid #e2e8f0;background-color:#ecfdf5;
+       background-image:linear-gradient(to bottom,transparent calc(var(--h) - 1px),#bbf7d0 calc(var(--h) - 1px));background-size:100% var(--h)}
+  .col.off{background:#fee2e2}
+  .col.off em{display:block;text-align:center;font-size:.75rem;color:#b91c1c;margin-top:10px;font-style:normal}
+  .blk{position:absolute;left:3px;right:3px;border-radius:4px;background:#cbd5e1;color:#475569;font-size:.7rem;padding:2px 4px;box-sizing:border-box;overflow:hidden}
+  .past{position:absolute;left:0;right:0;top:0;background:rgba(255,255,255,.65);z-index:1}
+  .legend{display:flex;gap:16px;font-size:.75rem;margin-top:12px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+</style>
 <script>
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbyl6r29vhMN80uH_aLrWKkexj9DLG6A-db0r1Wyfypf8O56sSSctfea_Z-hUxLT8UDQxA/exec',
   NAME: 'Rozy',
   SUBJECT: 'Private Math Tutoring (Online)',
-  START: 7.5, END: 21,         // working hours (WIB); 7.5 = 07.30
-  DAYS: [1,2,3,4,5,6],         // active days: 0=Min ... 6=Sab
-  DURATIONS: [60, 90],         // duration options (minutes)
-  BUFFER: 15,                  // buffer between sessions (minutes)
-  STEP: 30,                    // start-time interval (minutes)
+  START: 7.5, END: 21,         // working hours (WIB); 7.5 = 07:30
+  DAYS: [1,2,3,4,5,6],         // active days: 0=Sun ... 6=Sat
+  DURATIONS: [60, 90],         // session lengths (minutes), shown in the note only
+  BUFFER: 15,                  // buffer around booked sessions (minutes)
   DAYS_AHEAD: 21,
+  HOUR_PX: 56,                 // height of one hour in the grid
 };
 </script>
-<main class="max-w-md mx-auto p-4">
-  <h1 class="text-xl font-bold" id="name"></h1>
-  <p class="text-sm text-slate-600" id="subject"></p>
-  <p class="text-xs text-slate-500 mt-1">All times are in WIB (Asia/Jakarta, UTC+7)</p>
-
-  <div class="flex gap-2 mt-4" id="durs"></div>
-  <div class="flex gap-2 overflow-x-auto py-3" id="days"></div>
-
-  <div id="slots" class="grid grid-cols-3 gap-2"></div>
-  <p id="msg" class="text-sm text-slate-500 mt-2"></p>
-
-  <div class="flex gap-4 text-xs mt-4">
-    <span><i class="inline-block w-3 h-3 rounded bg-green-500 align-middle"></i> Available</span>
-    <span><i class="inline-block w-3 h-3 rounded bg-slate-300 align-middle"></i> Booked</span>
-    <span><i class="inline-block w-3 h-3 rounded bg-red-200 align-middle"></i> Day off</span>
+</head>
+<body>
+<main>
+  <h1 id="name"></h1>
+  <p class="sub" id="subject"></p>
+  <p class="note">All times are in WIB (Asia/Jakarta, UTC+7). Scroll sideways for more days.</p>
+  <p class="note" id="sess"></p>
+  <div id="cal"></div>
+  <p id="msg" class="note"></p>
+  <div class="legend">
+    <span><i style="background:#bbf7d0"></i>Available</span>
+    <span><i style="background:#cbd5e1"></i>Booked</span>
+    <span><i style="background:#fecaca"></i>Day off</span>
   </div>
-  <p class="text-xs text-slate-400 mt-4">This page is view-only.</p>
+  <p class="note" style="margin-top:16px">This page is view-only.</p>
 </main>
 <script>
-const H = 36e5, DAY = 864e5, WIB = 7 * H;
+const DAY = 864e5, WIB = 7 * 36e5, HP = CONFIG.HOUR_PX;
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const $ = id => document.getElementById(id);
-let data = null, dur = CONFIG.DURATIONS[0], sel = 0, days = [];
-
 $('name').textContent = CONFIG.NAME;
 $('subject').textContent = CONFIG.SUBJECT;
+$('sess').textContent = 'Sessions are ' + CONFIG.DURATIONS.join(' or ') + ' minutes. A green gap must fit your session length.';
 
-// 21 hari ke depan mulai hari ini (WIB); t = tengah malam UTC dari tanggal WIB
-const t0 = Math.floor((Date.now() + WIB) / DAY) * DAY;
-for (let i = 0; i < CONFIG.DAYS_AHEAD; i++) {
-  const t = t0 + i * DAY, d = new Date(t);
-  days.push({ key: d.toISOString().slice(0, 10), dow: d.getUTCDay(), date: d.getUTCDate(), mon: MN[d.getUTCMonth()], mid: t - WIB });
-}
+const t0 = Math.floor((Date.now() + WIB) / DAY) * DAY; // today's date (WIB) as UTC midnight
+const mins = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+const H = (CONFIG.END - CONFIG.START) * HP;
+const y = m => (m - CONFIG.START * 60) / 60 * HP; // minutes-of-day -> px
 
-function status(day, s) {
-  if (!CONFIG.DAYS.includes(day.dow) || data.off.includes(day.key)) return 'off';
-  const e = s + dur * 6e4, b = CONFIG.BUFFER * 6e4;
-  return data.busy.some(([bs, be]) => bs < e + b && be + b > s) ? 'busy' : 'free';
-}
+function render(data) {
+  $('msg').textContent = '';
+  const now = Date.now(), b = CONFIG.BUFFER * 6e4;
+  // pad each booked session by the buffer, then merge overlaps
+  const busy = data.busy.map(([s, e]) => [s - b, e + b]).sort((a, c) => a[0] - c[0]);
+  const merged = [];
+  busy.forEach(iv => { const l = merged[merged.length - 1]; l && iv[0] <= l[1] ? l[1] = Math.max(l[1], iv[1]) : merged.push([...iv]); });
 
-function render() {
-  $('durs').innerHTML = '';
-  CONFIG.DURATIONS.forEach(m => {
-    const b = document.createElement('button');
-    b.textContent = m + ' min';
-    b.className = 'px-3 py-1 rounded-full text-sm border ' + (m === dur ? 'bg-slate-800 text-white' : 'bg-white');
-    b.onclick = () => { dur = m; render(); };
-    $('durs').append(b);
-  });
-  $('days').innerHTML = '';
-  days.forEach((d, i) => {
-    const b = document.createElement('button');
-    b.innerHTML = `<div class="text-xs">${DN[d.dow]}</div><div class="font-semibold">${d.date}</div><div class="text-xs">${d.mon}</div>`;
-    b.className = 'shrink-0 w-14 py-2 rounded-lg border text-center ' + (i === sel ? 'bg-slate-800 text-white' : 'bg-white');
-    b.onclick = () => { sel = i; render(); };
-    $('days').append(b);
-  });
-  const day = days[sel], now = Date.now();
-  $('slots').innerHTML = ''; $('msg').textContent = '';
-  let shown = 0;
-  for (let m = CONFIG.START * 60; m + dur <= CONFIG.END * 60; m += CONFIG.STEP) {
-    const s = day.mid + m * 6e4;
-    if (s <= now) continue;
-    const st = status(day, s);
-    if (st === 'off') { $('msg').textContent = 'Day off / no sessions on this day.'; $('slots').innerHTML = ''; return; }
-    const f = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
-    const c = document.createElement('div');
-    c.textContent = f(m) + '–' + f(m + dur);
-    c.className = 'text-center text-sm py-2 rounded ' + (st === 'free' ? 'bg-green-500 text-white' : 'bg-slate-300 text-slate-500 line-through');
-    $('slots').append(c); shown++;
+  let heads = '', cols = '', labels = '';
+  for (let h = Math.ceil(CONFIG.START); h <= CONFIG.END; h++) labels += `<span style="top:${y(h * 60)}px">${mins(h * 60)}</span>`;
+  for (let i = 0; i < CONFIG.DAYS_AHEAD; i++) {
+    const t = t0 + i * DAY, d = new Date(t), mid = t - WIB, key = d.toISOString().slice(0, 10);
+    heads += `<div class="head${i ? '' : ' today'}">${DN[d.getUTCDay()]}<b>${d.getUTCDate()}</b></div>`;
+    if (!CONFIG.DAYS.includes(d.getUTCDay()) || data.off.includes(key)) { cols += `<div class="col off" style="height:${H}px"><em>Day off</em></div>`; continue; }
+    let inner = '';
+    merged.forEach(([s, e]) => {
+      const a = Math.max((s - mid) / 6e4, CONFIG.START * 60), z = Math.min((e - mid) / 6e4, CONFIG.END * 60);
+      if (z > a) inner += `<div class="blk" style="top:${y(a)}px;height:${y(z) - y(a)}px">Booked</div>`;
+    });
+    const past = Math.min(Math.max(y((now - mid) / 6e4), 0), H);
+    if (past > 0) inner += `<div class="past" style="height:${past}px"></div>`;
+    cols += `<div class="col" style="height:${H}px">${inner}</div>`;
   }
-  if (!shown) $('msg').textContent = 'No slots left today.';
+  $('cal').innerHTML = `<div class="grid" style="--h:${HP}px;grid-template-columns:44px repeat(${CONFIG.DAYS_AHEAD},84px)">
+    <div class="corner"></div>${heads}<div class="times" style="height:${H}px">${labels}</div>${cols}</div>`;
 }
 
-// loading skeleton
-$('slots').innerHTML = '<div class="col-span-3 h-24 rounded bg-slate-200 animate-pulse"></div>';
-fetch(CONFIG.API_URL)
-  .then(r => r.json())
-  .then(j => { data = j; render(); })
-  .catch(() => { $('slots').innerHTML = ''; $('msg').textContent = 'Could not load the schedule. Please refresh the page.'; });
+$('cal').innerHTML = '<div style="height:100%;background:#e2e8f0"></div>';
+fetch(CONFIG.API_URL).then(r => r.json()).then(render)
+  .catch(() => { $('cal').innerHTML = ''; $('msg').textContent = 'Could not load the schedule. Please refresh the page.'; });
 </script>
 </body>
 </html>

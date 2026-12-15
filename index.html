@@ -12,10 +12,10 @@
 <style>
   :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--blue:#2563eb;--tabbg:#e2e8f0;
         --free:#dcfce7;--freeInk:#166534;--freeBar:#16a34a;--busy:#e2e8f0;--busyInk:#475569;--busyBar:#94a3b8;
-        --offA:#fee2e2;--offB:#fecaca;--offInk:#991b1b;--veil:rgba(255,255,255,.7);--sk1:#f1f5f9;--sk2:#e2e8f0;color-scheme:light}
+        --offA:#fee2e2;--offB:#fecaca;--offInk:#991b1b;--veil:rgba(255,255,255,.7);--sk1:#f1f5f9;--sk2:#e2e8f0;--tent:#fef08a;--tentInk:#854d0e;--tentBar:#ca8a04;color-scheme:light}
   :root[data-theme=dark]{--bg:#0b1220;--card:#111827;--ink:#e5e7eb;--mute:#94a3b8;--line:#273449;--blue:#3b82f6;--tabbg:#1f2937;
         --free:#14532d;--freeInk:#bbf7d0;--freeBar:#22c55e;--busy:#334155;--busyInk:#cbd5e1;--busyBar:#64748b;
-        --offA:#3b1d1d;--offB:#4a2222;--offInk:#fca5a5;--veil:rgba(17,24,39,.72);--sk1:#111827;--sk2:#1f2937;color-scheme:dark}
+        --offA:#3b1d1d;--offB:#4a2222;--offInk:#fca5a5;--veil:rgba(17,24,39,.72);--sk1:#111827;--sk2:#1f2937;--tent:#713f12;--tentInk:#fef08a;--tentBar:#eab308;color-scheme:dark}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
@@ -59,6 +59,9 @@
   .gap b{display:block}
   .gap sup{color:inherit;opacity:.8}
   .blk{background:var(--busy);color:var(--busyInk);border-left:3px solid var(--busyBar)}
+  .blk.tent{z-index:1;display:block;background:var(--tent);color:var(--tentInk);border:2px dashed var(--tentBar);text-decoration:none}
+  a.blk.tent{cursor:pointer}
+  .badge{display:inline-block;font-size:.6rem;font-weight:700;background:var(--tentInk);color:var(--tent);border-radius:999px;padding:1px 6px;margin-bottom:2px}
   .veil{position:absolute;left:0;right:0;top:0;background:var(--veil);z-index:2}
   .now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3}
   .now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ef4444}
@@ -73,6 +76,7 @@
   .chip{background:var(--free);color:var(--freeInk);border-radius:8px;padding:6px 10px;font-size:.85rem;font-weight:600}
   .chip small{display:block;font-weight:400;font-size:.7rem}
   .chip sup{color:inherit;opacity:.8}
+  .chip.tent{background:var(--tent);color:var(--tentInk);border:1px dashed var(--tentBar);text-decoration:none}
   .row.muted .st{font-size:.85rem;color:var(--mute);align-self:center}
   .msg{margin-top:10px;padding:12px 14px;font-size:.875rem;display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #ef4444}
   .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.75rem;margin-top:12px}
@@ -86,11 +90,12 @@
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbyl6r29vhMN80uH_aLrWKkexj9DLG6A-db0r1Wyfypf8O56sSSctfea_Z-hUxLT8UDQxA/exec',
   NAME: 'Rozy',
+  WA: '6282327550123',         // WhatsApp number, digits only, e.g. 6281234567890 (used for tentative-slot questions)
   SUBJECT: { en: 'Private Math Tutoring (Online)', id: 'Les Privat Matematika (Online)' },
   START: 7.5, END: 21,         // working hours in WIB (Asia/Jakarta); 7.5 = 07:30
   DAYS: [0,1,2,3,4,5,6],       // active days (WIB): 0=Sun ... 6=Sat
   DURATIONS: [60, 90],         // session lengths (minutes)
-  BUFFER: 15,                  // break around booked sessions (minutes)
+  BUFFER: 0,                   // break around booked sessions (minutes); 0 = back-to-back allowed
   DAYS_AHEAD: 21,
   HOUR_PX: 56,                 // height of one hour in the grid
 };
@@ -130,13 +135,15 @@ const CONFIG = {
   <div class="legend">
     <span><i style="background:var(--freeBar)"></i><span data-i="avail"></span></span>
     <span><i style="background:var(--busyBar)"></i><span data-i="bookedL"></span></span>
+    <span><i style="background:var(--tentBar)"></i><span data-i="tentL"></span></span>
     <span><i style="background:var(--offB)"></i><span data-i="off"></span></span>
   </div>
-  <p class="note"><span data-i="view"></span> <span id="upd"></span></p>
+  <p class="note"><span id="viewtxt"></span> <span id="upd"></span></p>
 </main>
 <script>
 const DAY = 864e5, WIB = 7 * 36e5, HP = CONFIG.HOUR_PX, S = CONFIG.START * 60, E = CONFIG.END * 60;
 const MIN = Math.min(...CONFIG.DURATIONS);
+const WA_OK = /^\d{8,15}$/.test(CONFIG.WA); // placeholder number => tentative slots are shown but not clickable
 const KEY = 'schedule-cache-v1';
 const $ = id => document.getElementById(id);
 const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -149,8 +156,10 @@ const T = {
     shiftTip: 'Days are the tutor\'s days (WIB). "+1d" / "−1d" means the next / previous day for you.',
     next: 'Next opening', todayP: '(today)', none: n => `No openings in the next ${n} days`, later: 'Please check back later.',
     cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
-    avail: 'Available', booked: 'Booked', bookedL: 'Booked (incl. short break)', off: 'Day off',
-    view: 'View-only page.', upd: t => `Updated ${t}.`,
+    avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Day off',
+    view: 'View-only page.', viewWa: 'View-only page. Tap a yellow slot to ask about it on WhatsApp.',
+    tent: 'Tentative', tentL: 'Tentative (tap to ask)',
+    waMsg: (day, r) => `Hello, I'd like to ask whether the tentative slot on ${day}, ${r} WIB is still available?`, upd: t => `Updated ${t}.`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
     fail: 'Could not load the schedule. Check your connection and try again.', retry: 'Retry', unavail: 'Schedule unavailable.',
@@ -162,8 +171,10 @@ const T = {
     shiftTip: 'Hari mengikuti hari tutor (WIB). "+1d" / "−1d" berarti hari berikutnya / sebelumnya di tempat Anda.',
     next: 'Jam kosong terdekat', todayP: '(hari ini)', none: n => `Tidak ada jam kosong dalam ${n} hari ke depan`, later: 'Silakan cek lagi nanti.',
     cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
-    avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi (termasuk jeda singkat)', off: 'Libur',
-    view: 'Halaman ini hanya untuk melihat jadwal.', upd: t => `Diperbarui ${t}.`,
+    avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Libur',
+    view: 'Halaman ini hanya untuk melihat jadwal.', viewWa: 'Halaman ini untuk melihat jadwal. Ketuk slot kuning untuk bertanya lewat WhatsApp.',
+    tent: 'Belum Fix', tentL: 'Belum fix (ketuk untuk tanya)',
+    waMsg: (day, r) => `Halo, saya ingin menanyakan apakah slot ${day} pukul ${r} WIB yang berstatus "Belum Fix" masih bisa diambil?`, upd: t => `Diperbarui ${t}.`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
     fail: 'Gagal memuat jadwal. Periksa koneksi internet lalu coba lagi.', retry: 'Coba lagi', unavail: 'Jadwal tidak tersedia.',
@@ -209,24 +220,39 @@ let data = null, savedAt = 0, view = 'cal', cw = 84, first = true, lastDays = []
 // One entry per tutor day (WIB): booked blocks and free gaps in minutes-of-WIB-day.
 function model() {
   const now = Date.now(), b = CONFIG.BUFFER * 6e4, t0 = Math.floor((now + WIB) / DAY) * DAY;
+  // accept both {start,end,status} and the older [start,end] cached format
+  const raw = data.busy.map(x => Array.isArray(x) ? { start: x[0], end: x[1], status: 'busy' } : x);
+  const tents = raw.filter(x => x.status === 'tentative').map(x => [x.start, x.end]);
   const merged = [];
-  data.busy.map(([s, e]) => [s - b, e + b]).sort((a, c) => a[0] - c[0]).forEach(iv => {
+  raw.filter(x => x.status !== 'tentative').map(x => [x.start - b, x.end + b]).sort((a, c) => a[0] - c[0]).forEach(iv => {
     const l = merged[merged.length - 1];
     l && iv[0] <= l[1] ? l[1] = Math.max(l[1], iv[1]) : merged.push([...iv]);
   });
   return Array.from({ length: CONFIG.DAYS_AHEAD }, (_, i) => {
     const tt = t0 + i * DAY, d = new Date(tt), mid = tt - WIB, dow = d.getUTCDay();
-    const o = { i, dow, mid, date: d.getUTCDate(), mon: d.getUTCMonth(), yr: d.getUTCFullYear(), blocks: [], gaps: [],
+    const o = { i, dow, mid, date: d.getUTCDate(), mon: d.getUTCMonth(), yr: d.getUTCFullYear(), blocks: [], tent: [], gaps: [],
       sh: tzOff(TZ, mid + 12 * 36e5) - 420,
       off: !CONFIG.DAYS.includes(dow) || data.off.includes(d.toISOString().slice(0, 10)) };
     if (o.off) return o;
     merged.forEach(([s, e]) => { const a = Math.max((s - mid) / 6e4, S), z = Math.min((e - mid) / 6e4, E); if (z > a) o.blocks.push([a, z]); });
+    // tentative slots are drawn as-is, but (with the break) they are not offered as free time
+    const clip = ([s, e]) => { const a = Math.max((s - mid) / 6e4, S), z = Math.min((e - mid) / 6e4, E); return z > a ? [a, z] : null; };
+    o.tent = tents.map(clip).filter(x => x && x[1] > (now - mid) / 6e4);
+    const occ = [...o.blocks, ...tents.map(([s, e]) => clip([s - b, e + b])).filter(Boolean)].sort((p, q) => p[0] - q[0]);
     let cur = Math.max(S, Math.ceil((now - mid) / 6e4 / 15) * 15); // never offer time that already passed
-    o.blocks.forEach(([a, z]) => { if (a - cur >= MIN) o.gaps.push([cur, a]); cur = Math.max(cur, z); });
+    occ.forEach(([a, z]) => { if (a - cur >= MIN) o.gaps.push([cur, a]); cur = Math.max(cur, z); });
     if (E - cur >= MIN) o.gaps.push([cur, E]);
     return o;
   });
 }
+
+// WhatsApp link asking about a tentative slot (times in WIB, as the tutor reads them); '' until a real number is set
+function waLink(d, a, z) {
+  if (!WA_OK) return '';
+  const msg = t('waMsg', wd(d.dow) + ', ' + d.date + ' ' + mo(d.mon), hm(a) + '–' + hm(z));
+  return 'https://wa.me/' + CONFIG.WA + '?text=' + encodeURIComponent(msg);
+}
+const tentTag = (u, cls) => u ? [`a href="${u}" target="_blank" rel="noopener" class="${cls}"`, 'a'] : [`div class="${cls}"`, 'div'];
 
 function render() {
   const days = lastDays = model(), now = Date.now(), c = $('cal');
@@ -250,6 +276,10 @@ function render() {
     if (d.off) { cols += `<div class="col off" style="height:${H}px"><em>${t('off')}</em></div>`; return; }
     let h = '';
     d.blocks.forEach(([a, z]) => h += `<div class="blk" style="top:${y(a)}px;height:${y(z) - y(a)}px">${t('booked')}</div>`);
+    d.tent.forEach(([a, z]) => {
+      const [open, tag] = tentTag(waLink(d, a, z), 'blk tent');
+      h += `<${open} style="top:${y(a)}px;height:${y(z) - y(a)}px"><span class="badge">${t('tent')}</span><br>${fmt(a, d.sh)}–${fmt(z, d.sh)}</${tag}>`;
+    });
     d.gaps.forEach(([a, z]) => h += `<div class="gap" style="top:${y(a)}px;height:${y(z) - y(a)}px"><b>${t('avail')}</b>${fmt(a, d.sh)}–${fmt(z, d.sh)}</div>`);
     const nm = (now - d.mid) / 6e4;
     if (nm > S) { h += `<div class="veil" style="height:${y(Math.min(nm, E))}px"></div>`; if (nm < E) h += `<div class="now" style="top:${y(nm)}px"></div>`; }
@@ -263,9 +293,13 @@ function render() {
   $('list').innerHTML = days.map(d => {
     const dt = `<div class="dt"><b>${wd(d.dow)}</b>${d.date} ${mo(d.mon)}${d.i ? '' : '<br>' + t('today')}</div>`;
     if (d.off) return `<div class="row muted">${dt}<span class="st">${t('off')}</span></div>`;
-    if (!d.gaps.length) return `<div class="row muted">${dt}<span class="st">${d.i ? t('full') : t('noToday')}</span></div>`;
+    if (!d.gaps.length && !d.tent.length) return `<div class="row muted">${dt}<span class="st">${d.i ? t('full') : t('noToday')}</span></div>`;
+    const tents = d.tent.map(([a, z]) => {
+      const [open, tag] = tentTag(waLink(d, a, z), 'chip tent');
+      return `<${open}>${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('tent')}</small></${tag}>`;
+    }).join('');
     return `<div class="row">${dt}<div class="chips">${d.gaps.map(([a, z]) =>
-      `<span class="chip">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join))}</small></span>`).join('')}</div></div>`;
+      `<span class="chip">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join))}</small></span>`).join('')}${tents}</div></div>`;
   }).join('');
 
   $('upd').textContent = savedAt ? t('upd', fmt(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4), 0, false)) : '';
@@ -313,6 +347,7 @@ function applyText() {
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
   $('subject').textContent = CONFIG.SUBJECT[lang] + ' · ' + t('sub', CONFIG.DURATIONS.join(' ' + t('or') + ' '));
+  $('viewtxt').textContent = t(WA_OK ? 'viewWa' : 'view');
   $('l-id').setAttribute('aria-pressed', lang === 'id'); $('l-en').setAttribute('aria-pressed', lang === 'en');
   $('tznote').textContent = t('tzNote', zoneLabel(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');
   if (data) render();

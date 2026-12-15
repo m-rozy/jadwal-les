@@ -58,7 +58,6 @@
   .gap sup{color:inherit;opacity:.8}
   .blk{background:var(--busy);color:var(--busyInk);border-left:3px solid var(--busyBar)}
   .blk.tent{z-index:1;display:block;background:var(--tent);color:var(--tentInk);border:2px dashed var(--tentBar);text-decoration:none}
-  a.blk.tent{cursor:pointer}
   .badge{display:inline-block;font-size:.6rem;font-weight:700;background:var(--tentInk);color:var(--tent);border-radius:999px;padding:1px 6px;margin-bottom:2px}
   .veil{position:absolute;left:0;right:0;top:0;background:var(--veil);z-index:2}
   .now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3}
@@ -79,12 +78,8 @@
   .msg{margin-top:10px;padding:12px 14px;font-size:.875rem;display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #ef4444}
   .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:1rem;margin-top:14px}
   .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:middle;margin-right:6px}
-  .foot{font-size:.95rem;color:var(--mute);margin:12px 0 0;line-height:1.5}
-  .bar{margin-top:12px}
-  .set{margin-top:10px}
-  .set summary{cursor:pointer;font-size:.9rem;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
-  .set .ctl{margin-top:6px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
-  .tentnote{margin:0 0 10px;padding:10px 12px;font-size:.9rem;line-height:1.45;background:var(--tent);color:var(--tentInk);border:1px dashed var(--tentBar);border-radius:10px}
+  .foot{font-size:.95rem;color:var(--mute);margin:12px 0 0;line-height:1.5;text-align:center}
+  .bar{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
   .contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:18px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.95rem}
   .contact b{font-size:1rem}
   .wa{background:#15803d;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:9px 18px;font-size:.95rem}
@@ -115,19 +110,15 @@ const CONFIG = {
 
   <div class="bar">
     <div class="seg" role="group" aria-label="Bahasa / Language"><button id="l-id" aria-pressed="false">Bahasa Indonesia</button><button id="l-en" aria-pressed="false">English</button></div>
+    <div class="seg" role="group" aria-label="Tema / Theme"><button id="th-light" aria-pressed="false" data-i="light"></button><button id="th-dark" aria-pressed="false" data-i="dark"></button></div>
   </div>
-  <details class="set">
-    <summary id="tzsum"></summary>
-    <div class="ctl">
-      <label for="tz" data-i="tzl"></label>
-      <select id="tz"></select>
-      <p class="note" id="tznote"></p>
-      <div class="seg" role="group" aria-label="Tema / Theme"><button id="th-light" aria-pressed="false" data-i="light"></button><button id="th-dark" aria-pressed="false" data-i="dark"></button></div>
-    </div>
-  </details>
+  <div class="ctl">
+    <label for="tz" data-i="tzl"></label>
+    <select id="tz"></select>
+    <p class="note" id="tznote"></p>
+  </div>
 
   <div class="seg tabs"><button id="t-cal" aria-pressed="false" data-i="cal"></button><button id="t-list" aria-pressed="true" data-i="free"></button></div>
-  <p class="tentnote" id="tentnote" hidden></p>
 
   <div class="card" id="calwrap">
     <div class="nav">
@@ -152,7 +143,8 @@ const CONFIG = {
     <span><span data-i="contact"></span> <b id="wanum"></b></span>
     <a class="wa" id="wa" target="_blank" rel="noopener" data-i="chat"></a>
   </div>
-  <p class="foot"><span id="viewtxt"></span> <span id="upd"></span></p>
+  <p class="foot" id="viewtxt"></p>
+  <p class="foot" id="upd"></p>
 </main>
 <script>
 const DAY = 864e5, WIB = 7 * 36e5, HP = CONFIG.HOUR_PX, S = CONFIG.START * 60, E = CONFIG.END * 60;
@@ -171,10 +163,9 @@ const T = {
     next: 'Next opening', todayP: '(today)', none: n => `No openings in the next ${n} days`, later: 'Please check back later.',
     cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
     avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Day off',
-    view: 'View-only page.', viewWa: 'View-only page. Tap a yellow slot to ask about it on WhatsApp.',
-    change: 'Change', tentNote: '"Tentative" = not confirmed yet. Tap a yellow slot to ask on WhatsApp whether it is still available.',
-    tent: 'Tentative', tentL: 'Tentative (tap to ask)', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
-    waMsg: (day, r) => `Hello, I'd like to ask whether the tentative slot on ${day}, ${r} WIB is still available?`, upd: t => `Updated ${t}.`,
+    view: 'View-only page.',
+    tent: 'Tentative', tentL: 'Tentative', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
+    upd: t => `Updated ${t}.`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
     fail: 'Could not load the schedule. Check your connection and try again.', retry: 'Retry', unavail: 'Schedule unavailable.',
@@ -187,10 +178,9 @@ const T = {
     next: 'Jam kosong terdekat', todayP: '(hari ini)', none: n => `Tidak ada jam kosong dalam ${n} hari ke depan`, later: 'Silakan cek lagi nanti.',
     cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
     avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Libur',
-    view: 'Halaman ini hanya untuk melihat jadwal.', viewWa: 'Halaman ini untuk melihat jadwal. Ketuk slot kuning untuk bertanya lewat WhatsApp.',
-    change: 'Ubah', tentNote: '"Belum Fix" = belum pasti terisi. Ketuk slot kuning untuk menanyakan lewat WhatsApp apakah masih bisa diambil.',
-    tent: 'Belum Fix', tentL: 'Belum fix (ketuk untuk tanya)', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
-    waMsg: (day, r) => `Halo, saya ingin menanyakan apakah slot ${day} pukul ${r} WIB yang berstatus "Belum Fix" masih bisa diambil?`, upd: t => `Diperbarui ${t}.`,
+    view: 'Halaman ini hanya untuk melihat jadwal.',
+    tent: 'Belum Fix', tentL: 'Belum fix', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
+    upd: t => `Diperbarui ${t}.`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
     fail: 'Gagal memuat jadwal. Periksa koneksi internet lalu coba lagi.', retry: 'Coba lagi', unavail: 'Jadwal tidak tersedia.',
@@ -262,18 +252,9 @@ function model() {
   });
 }
 
-// WhatsApp link asking about a tentative slot (times in WIB, as the tutor reads them); '' until a real number is set
-function waLink(d, a, z) {
-  if (!WA_OK) return '';
-  const msg = t('waMsg', wd(d.dow) + ', ' + d.date + ' ' + mo(d.mon), hm(a) + '–' + hm(z));
-  return 'https://wa.me/' + CONFIG.WA + '?text=' + encodeURIComponent(msg);
-}
-const tentTag = (u, cls) => u ? [`a href="${u}" target="_blank" rel="noopener" class="${cls}"`, 'a'] : [`div class="${cls}"`, 'div'];
-
 function render() {
   const days = lastDays = model(), now = Date.now(), c = $('cal');
   const join = ' ' + t('or') + ' ';
-  $('tentnote').textContent = t('tentNote'); $('tentnote').hidden = !days.some(d => d.tent.length);
 
   const H = (E - S) / 60 * HP, o = (Math.ceil(S / 60) * 60 - S) / 60 * HP;
   const perView = c.clientWidth >= 640 ? 7 : c.clientWidth >= 480 ? 5 : 3.5;
@@ -285,10 +266,7 @@ function render() {
     if (d.off) { cols += `<div class="col off" style="height:${H}px"><em>${t('off')}</em></div>`; return; }
     let h = '';
     d.blocks.forEach(([a, z]) => h += `<div class="blk" style="top:${y(a)}px;height:${y(z) - y(a)}px">${t('booked')}</div>`);
-    d.tent.forEach(([a, z]) => {
-      const [open, tag] = tentTag(waLink(d, a, z), 'blk tent');
-      h += `<${open} style="top:${y(a)}px;height:${y(z) - y(a)}px"><span class="badge">${t('tent')}</span><br>${fmt(a, d.sh)}–${fmt(z, d.sh)}</${tag}>`;
-    });
+    d.tent.forEach(([a, z]) => h += `<div class="blk tent" style="top:${y(a)}px;height:${y(z) - y(a)}px"><span class="badge">${t('tent')}</span><br>${fmt(a, d.sh)}–${fmt(z, d.sh)}</div>`);
     d.gaps.forEach(([a, z]) => h += `<div class="gap" style="top:${y(a)}px;height:${y(z) - y(a)}px"><b>${t('avail')}</b>${fmt(a, d.sh)}–${fmt(z, d.sh)}</div>`);
     const nm = (now - d.mid) / 6e4;
     if (nm > S) { h += `<div class="veil" style="height:${y(Math.min(nm, E))}px"></div>`; if (nm < E) h += `<div class="now" style="top:${y(nm)}px"></div>`; }
@@ -303,10 +281,7 @@ function render() {
     const dt = `<div class="dt"><b>${wd(d.dow)}</b>${d.date} ${mo(d.mon)}${d.i ? '' : '<br>' + t('today')}</div>`;
     if (d.off) return `<div class="row muted">${dt}<span class="st">${t('off')}</span></div>`;
     if (!d.gaps.length && !d.tent.length) return `<div class="row muted">${dt}<span class="st">${d.i ? t('full') : t('noToday')}</span></div>`;
-    const tents = d.tent.map(([a, z]) => {
-      const [open, tag] = tentTag(waLink(d, a, z), 'chip tent');
-      return `<${open}>${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('tent')}</small></${tag}>`;
-    }).join('');
+    const tents = d.tent.map(([a, z]) => `<span class="chip tent">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('tent')}</small></span>`).join('');
     return `<div class="row">${dt}<div class="chips">${d.gaps.map(([a, z]) =>
       `<span class="chip">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join))}</small></span>`).join('')}${tents}</div></div>`;
   }).join('');
@@ -357,8 +332,7 @@ function applyText() {
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
   $('subject').textContent = CONFIG.SUBJECT[lang] + ' · ' + t('sub', CONFIG.DURATIONS.join(' ' + t('or') + ' '));
-  $('viewtxt').textContent = t(WA_OK ? 'viewWa' : 'view');
-  $('tzsum').textContent = '🕒 ' + zoneLabel(TZ) + ' · ⚙️ ' + t('change');
+  $('viewtxt').textContent = t('view');
   $('contact').hidden = !WA_OK; $('wanum').textContent = '+' + CONFIG.WA; $('wa').href = 'https://wa.me/' + CONFIG.WA;
   $('l-id').setAttribute('aria-pressed', lang === 'id'); $('l-en').setAttribute('aria-pressed', lang === 'en');
   $('tznote').textContent = t('tzNote', zoneLabel(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');

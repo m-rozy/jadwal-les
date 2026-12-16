@@ -361,7 +361,7 @@ $('nxt').onclick = () => step(1);
 $('today').onclick = goNow;
 $('cal').addEventListener('scroll', updateMonth, { passive: true });
 window.addEventListener('resize', () => data && render());
-setInterval(() => data && render(), 6e4); // keeps the "now" line and past-time shading current
+setInterval(() => document.hidden || load(), 6e4); // fetch calendar changes while the page stays open
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - savedAt > 6e4) load(); });
 
 $('name').textContent = CONFIG.NAME; $('av').textContent = CONFIG.NAME[0];

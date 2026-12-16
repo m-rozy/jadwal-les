@@ -58,6 +58,8 @@
   .gap sup{color:inherit;opacity:.8}
   .blk{background:var(--busy);color:var(--busyInk);border-left:3px solid var(--busyBar)}
   .blk.tent{z-index:1;display:block;background:var(--tent);color:var(--tentInk);border:2px dashed var(--tentBar);text-decoration:none}
+  .blk.unav{z-index:1;background:var(--offA);color:var(--offInk);border-left-color:var(--offInk)}
+  .chip.unav{background:var(--offA);color:var(--offInk)}
   .badge{display:inline-block;font-size:.6rem;font-weight:700;background:var(--tentInk);color:var(--tent);border-radius:999px;padding:1px 6px;margin-bottom:2px}
   .veil{position:absolute;left:0;right:0;top:0;background:var(--veil);z-index:2}
   .now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3}
@@ -162,7 +164,7 @@ const T = {
     shiftTip: 'Days are the tutor\'s days (WIB). "+1d" / "−1d" means the next / previous day for you.',
     next: 'Next opening', todayP: '(today)', none: n => `No openings in the next ${n} days`, later: 'Please check back later.',
     cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
-    avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Day off',
+    avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Unavailable',
     view: 'View-only page.',
     tent: 'Tentative', tentL: 'Tentative', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
     upd: t => `Updated ${t}.`,
@@ -177,7 +179,7 @@ const T = {
     shiftTip: 'Hari mengikuti hari tutor (WIB). "+1d" / "−1d" berarti hari berikutnya / sebelumnya di tempat Anda.',
     next: 'Jam kosong terdekat', todayP: '(hari ini)', none: n => `Tidak ada jam kosong dalam ${n} hari ke depan`, later: 'Silakan cek lagi nanti.',
     cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
-    avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Libur',
+    avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Tidak tersedia',
     view: 'Halaman ini hanya untuk melihat jadwal.',
     tent: 'Belum Fix', tentL: 'Belum fix', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
     upd: t => `Diperbarui ${t}.`,
@@ -229,14 +231,15 @@ function model() {
   // accept both {start,end,status} and the older [start,end] cached format
   const raw = data.busy.map(x => Array.isArray(x) ? { start: x[0], end: x[1], status: 'busy' } : x);
   const tents = raw.filter(x => x.status === 'tentative').map(x => [x.start, x.end]);
+  const unavs = raw.filter(x => x.status === 'unavailable').map(x => [x.start, x.end]);
   const merged = [];
-  raw.filter(x => x.status !== 'tentative').map(x => [x.start - b, x.end + b]).sort((a, c) => a[0] - c[0]).forEach(iv => {
+  raw.filter(x => x.status !== 'tentative' && x.status !== 'unavailable').map(x => [x.start - b, x.end + b]).sort((a, c) => a[0] - c[0]).forEach(iv => {
     const l = merged[merged.length - 1];
     l && iv[0] <= l[1] ? l[1] = Math.max(l[1], iv[1]) : merged.push([...iv]);
   });
   return Array.from({ length: CONFIG.DAYS_AHEAD }, (_, i) => {
     const tt = t0 + i * DAY, d = new Date(tt), mid = tt - WIB, dow = d.getUTCDay();
-    const o = { i, dow, mid, date: d.getUTCDate(), mon: d.getUTCMonth(), yr: d.getUTCFullYear(), blocks: [], tent: [], gaps: [],
+    const o = { i, dow, mid, date: d.getUTCDate(), mon: d.getUTCMonth(), yr: d.getUTCFullYear(), blocks: [], tent: [], unav: [], gaps: [],
       sh: tzOff(TZ, mid + 12 * 36e5) - 420,
       off: !CONFIG.DAYS.includes(dow) || data.off.includes(d.toISOString().slice(0, 10)) };
     if (o.off) return o;
@@ -244,7 +247,8 @@ function model() {
     // tentative slots are drawn as-is, but (with the break) they are not offered as free time
     const clip = ([s, e]) => { const a = Math.max((s - mid) / 6e4, S), z = Math.min((e - mid) / 6e4, E); return z > a ? [a, z] : null; };
     o.tent = tents.map(clip).filter(x => x && x[1] > (now - mid) / 6e4);
-    const occ = [...o.blocks, ...tents.map(([s, e]) => clip([s - b, e + b])).filter(Boolean)].sort((p, q) => p[0] - q[0]);
+    o.unav = unavs.map(clip).filter(x => x && x[1] > (now - mid) / 6e4);
+    const occ = [...o.blocks, ...o.unav, ...tents.map(([s, e]) => clip([s - b, e + b])).filter(Boolean)].sort((p, q) => p[0] - q[0]);
     let cur = Math.max(S, Math.ceil((now - mid) / 6e4 / 15) * 15); // never offer time that already passed
     occ.forEach(([a, z]) => { if (a - cur >= MIN) o.gaps.push([cur, a]); cur = Math.max(cur, z); });
     if (E - cur >= MIN) o.gaps.push([cur, E]);
@@ -267,6 +271,7 @@ function render() {
     let h = '';
     d.blocks.forEach(([a, z]) => h += `<div class="blk" style="top:${y(a)}px;height:${y(z) - y(a)}px">${t('booked')}</div>`);
     d.tent.forEach(([a, z]) => h += `<div class="blk tent" style="top:${y(a)}px;height:${y(z) - y(a)}px"><span class="badge">${t('tent')}</span><br>${fmt(a, d.sh)}–${fmt(z, d.sh)}</div>`);
+    d.unav.forEach(([a, z]) => h += `<div class="blk unav" style="top:${y(a)}px;height:${y(z) - y(a)}px">${t('off')}<br>${fmt(a, d.sh)}–${fmt(z, d.sh)}</div>`);
     d.gaps.forEach(([a, z]) => h += `<div class="gap" style="top:${y(a)}px;height:${y(z) - y(a)}px"><b>${t('avail')}</b>${fmt(a, d.sh)}–${fmt(z, d.sh)}</div>`);
     const nm = (now - d.mid) / 6e4;
     if (nm > S) { h += `<div class="veil" style="height:${y(Math.min(nm, E))}px"></div>`; if (nm < E) h += `<div class="now" style="top:${y(nm)}px"></div>`; }
@@ -280,10 +285,11 @@ function render() {
   $('list').innerHTML = days.map(d => {
     const dt = `<div class="dt"><b>${wd(d.dow)}</b>${d.date} ${mo(d.mon)}${d.i ? '' : '<br>' + t('today')}</div>`;
     if (d.off) return `<div class="row muted">${dt}<span class="st">${t('off')}</span></div>`;
-    if (!d.gaps.length && !d.tent.length) return `<div class="row muted">${dt}<span class="st">${d.i ? t('full') : t('noToday')}</span></div>`;
+    if (!d.gaps.length && !d.tent.length && !d.unav.length) return `<div class="row muted">${dt}<span class="st">${d.i ? t('full') : t('noToday')}</span></div>`;
     const tents = d.tent.map(([a, z]) => `<span class="chip tent">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('tent')}</small></span>`).join('');
+    const unavs = d.unav.map(([a, z]) => `<span class="chip unav">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('off')}</small></span>`).join('');
     return `<div class="row">${dt}<div class="chips">${d.gaps.map(([a, z]) =>
-      `<span class="chip">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join))}</small></span>`).join('')}${tents}</div></div>`;
+      `<span class="chip">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join))}</small></span>`).join('')}${tents}${unavs}</div></div>`;
   }).join('');
 
   $('upd').textContent = savedAt ? t('upd', fmt(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4), 0, false)) : '';

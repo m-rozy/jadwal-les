@@ -3,89 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2563eb" id="tc">
-<title>Tutoring Schedule</title>
+<meta name="theme-color" content="#f6f7f9" id="tc">
+<title>Jadwal Les: Mohammad Fahrurrozy</title>
 <meta name="description" content="Private math tutoring schedule / Jadwal les privat matematika.">
-<meta property="og:title" content="Private Math Tutoring: Schedule / Jadwal">
-<meta property="og:description" content="Open and booked times at a glance / Jam kosong dan terisi sekilas.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+<meta property="og:title" content="Jadwal Les: Mohammad Fahrurrozy">
+<meta property="og:description" content="Jam kosong dan terisi les privat matematika (online).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323439b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M8 3v4M16 3v4M3 11h18'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
 <style>
-  :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--blue:#2563eb;--tabbg:#e2e8f0;
+  /* world: maths exercise book, white paper and navy ink. Status colours carry meaning; chrome stays quiet. */
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#14213d;--mute:#56607a;--line:#14213d1a;--blue:#23439b;--onBlue:#fff;--tabbg:#14213d0f;
         --free:#dcfce7;--freeInk:#166534;--freeBar:#16a34a;--busy:#e2e8f0;--busy2:#cbd5e1;--busyInk:#475569;--busyBar:#94a3b8;
-        --offA:#fee2e2;--offB:#fecaca;--offInk:#991b1b;--veil:rgba(255,255,255,.7);--sk1:#f1f5f9;--sk2:#e2e8f0;--tent:#fef08a;--tentInk:#854d0e;--tentBar:#ca8a04;color-scheme:light}
-  :root[data-theme=dark]{--bg:#0b1220;--card:#111827;--ink:#e5e7eb;--mute:#94a3b8;--line:#273449;--blue:#3b82f6;--tabbg:#1f2937;
+        --offA:#fee2e2;--offB:#fecaca;--offInk:#991b1b;--veil:rgba(255,255,255,.7);--tent:#fef08a;--tentInk:#854d0e;--tentBar:#ca8a04;color-scheme:light}
+  :root[data-theme=dark]{--bg:#0e121b;--card:#161b27;--ink:#e6e9f0;--mute:#9aa3b8;--line:#e6e9f01f;--blue:#8aa6f0;--onBlue:#0e121b;--tabbg:#e6e9f014;
         --free:#14532d;--freeInk:#bbf7d0;--freeBar:#22c55e;--busy:#334155;--busy2:#475569;--busyInk:#cbd5e1;--busyBar:#64748b;
-        --offA:#3b1d1d;--offB:#4a2222;--offInk:#fca5a5;--veil:rgba(17,24,39,.72);--sk1:#111827;--sk2:#1f2937;--tent:#713f12;--tentInk:#fef08a;--tentBar:#eab308;color-scheme:dark}
+        --offA:#3b1d1d;--offB:#4a2222;--offInk:#fca5a5;--veil:rgba(22,27,39,.72);--tent:#713f12;--tentInk:#fef08a;--tentBar:#eab308;color-scheme:dark}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
-  main{max-width:960px;margin:0 auto;padding:16px}
-  .top{display:flex;gap:12px;align-items:center}
-  .av{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2rem;flex:none}
-  h1{font-size:1.2rem;margin:0}
-  .sub{margin:0;font-size:.875rem;color:var(--mute)}
-  .note{font-size:.75rem;color:var(--mute);margin:8px 0 0}
-  .ctl{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;text-align:center}
-  .ctl label{font-size:.75rem;font-weight:600;color:var(--mute)}
-  .ctl .note{margin:0;max-width:520px;font-size:.85rem}
-  .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+  body{margin:0;font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;line-height:1.5;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  main{max-width:960px;margin:0 auto;padding:24px 16px}
+  h1{font-size:24px;line-height:1.25;font-weight:600;margin:0}
+  h1 span{display:block;width:fit-content}
+  h1 .sig{padding-bottom:8px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'><path d='M2 5.5C40 3 90 2.5 132 3.5S182 5 198 2.5' fill='none' stroke='%235b7be0' stroke-width='2' stroke-linecap='round'/></svg>") bottom/100% 8px no-repeat}
+  .sub{margin:8px 0 0;font-size:14px;color:var(--mute)}
   button,select{font:inherit;color:var(--ink)}
-  .ctl select,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;min-height:36px}
-  .ctl select{width:min(100%,320px);text-align:center}
-  button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px}
+  button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .bar{margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .ctl{margin-top:16px}
+  .ctl label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-bottom:4px}
+  .ctl select{width:min(100%,320px)}
+  .ctl select,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+  .note{font-size:12px;color:var(--mute);margin:8px 0 0;max-width:520px}
+  .seg{display:inline-flex;gap:4px;background:var(--tabbg);border-radius:12px;padding:4px}
+  .seg.tabs{margin:24px 0 12px}
+  .seg button{border:0;background:none;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0000001f}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   sup{font-size:.6em;color:var(--mute)}
-  .seg{display:inline-flex;background:var(--tabbg);border-radius:999px;padding:3px}
-  .seg.tabs{margin:14px 0 10px}
-  .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:.85rem;color:var(--mute);cursor:pointer}
-  .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0003}
-  .nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
-  .nav .m{flex:1;font-weight:600;font-size:.95rem}
+  .nav{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)}
+  .nav .m{flex:1;font-weight:600;font-size:16px}
   #cal{height:min(72vh,640px);overflow:auto;position:relative}
   .grid{display:grid;width:max-content;grid-template-columns:48px repeat(var(--n),var(--cw))}
-  .head{position:sticky;top:0;z-index:5;background:var(--card);text-align:center;font-size:.72rem;padding:6px 0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);color:var(--mute)}
-  .head b{display:block;font-size:1.05rem;color:var(--ink);width:1.9rem;line-height:1.9rem;margin:2px auto 0;border-radius:999px}
-  .head.today b{color:#fff;background:var(--blue)}
+  .head{position:sticky;top:0;z-index:5;background:var(--card);text-align:center;font-size:12px;padding:8px 0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);color:var(--mute)}
+  .head b{display:block;font-size:16px;font-weight:600;color:var(--ink);width:32px;line-height:32px;margin:0 auto;border-radius:16px}
+  .head.today b{color:var(--onBlue);background:var(--blue)}
   .corner{position:sticky;left:0;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line)}
   .times{position:sticky;left:0;z-index:4;background:var(--card)}
-  .times span{position:absolute;right:6px;font-size:.65rem;color:var(--mute);transform:translateY(-50%)}
+  .times span{position:absolute;right:8px;font-size:12px;color:var(--mute);transform:translateY(-50%)}
   .col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% var(--hp);background-position:0 var(--o)}
   .col.off{background:repeating-linear-gradient(45deg,var(--offA),var(--offA) 8px,var(--offB) 8px,var(--offB) 16px)}
-  .col.off em{display:block;text-align:center;font-size:.75rem;font-style:normal;font-weight:600;color:var(--offInk);margin-top:10px}
-  .gap,.blk{position:absolute;left:3px;right:3px;border-radius:6px;font-size:.68rem;padding:4px 6px;overflow:hidden;line-height:1.3}
+  .col.off em{display:block;text-align:center;font-size:12px;font-style:normal;font-weight:600;color:var(--offInk);margin-top:12px}
+  .gap,.blk{position:absolute;left:4px;right:4px;border-radius:4px;font-size:12px;padding:4px 8px;overflow:hidden;line-height:1.25}
   .gap{background:var(--free);color:var(--freeInk);border-left:3px solid var(--freeBar)}
-  .gap b{display:block}
-  .gap sup{color:inherit;opacity:.8}
+  .gap b{display:block;font-weight:600}
+  .gap sup,.chip sup{color:inherit}
   .blk{background:repeating-linear-gradient(45deg,var(--busy),var(--busy) 8px,var(--busy2) 8px,var(--busy2) 16px);color:var(--busyInk);border-left:3px solid var(--busyBar)}
-  .blk.tent{z-index:1;display:block;background:var(--tent);color:var(--tentInk);border:2px dashed var(--tentBar);text-decoration:none}
+  .blk.tent{z-index:1;background:var(--tent);color:var(--tentInk);border:2px dashed var(--tentBar)}
   .blk.unav{z-index:1;background:repeating-linear-gradient(45deg,var(--offA),var(--offA) 8px,var(--offB) 8px,var(--offB) 16px);color:var(--offInk);border-left-color:var(--offInk)}
-  .chip.unav{background:var(--offA);color:var(--offInk)}
-  .badge{display:inline-block;font-size:.6rem;font-weight:700;background:var(--tentInk);color:var(--tent);border-radius:999px;padding:1px 6px;margin-bottom:2px}
+  .badge{display:inline-block;font-weight:600}
   .veil{position:absolute;left:0;right:0;top:0;background:var(--veil);z-index:2}
-  .now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3}
-  .now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ef4444}
-  .sk{height:min(72vh,640px);background:linear-gradient(90deg,var(--sk1),var(--sk2),var(--sk1));background-size:200% 100%;animation:sh 1.2s infinite}
-  @keyframes sh{to{background-position:-200% 0}}
-  @media (prefers-reduced-motion:reduce){.sk{animation:none}}
-  .row{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+  .now{position:absolute;left:0;right:0;height:2px;background:#dc2626;z-index:3}
+  .now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#dc2626}
+  .sk{height:min(72vh,640px);background:var(--tabbg)}
+  .row{display:flex;gap:16px;padding:16px;border-bottom:1px solid var(--line);align-items:flex-start}
   .row:last-child{border-bottom:0}
-  .dt{width:64px;flex:none;font-size:.78rem;color:var(--mute)}
-  .dt b{display:block;color:var(--ink);font-size:1rem}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{background:var(--free);color:var(--freeInk);border-radius:8px;padding:6px 10px;font-size:.85rem;font-weight:600}
-  .chip small{display:block;font-weight:400;font-size:.7rem}
-  .chip sup{color:inherit;opacity:.8}
-  .chip.tent{background:var(--tent);color:var(--tentInk);border:1px dashed var(--tentBar);text-decoration:none}
-  .row.muted .st{font-size:.85rem;color:var(--mute);align-self:center}
-  .msg{margin-top:10px;padding:12px 14px;font-size:.875rem;display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #ef4444}
-  .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:1rem;margin-top:14px}
-  .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:middle;margin-right:6px}
-  .foot{font-size:.95rem;color:var(--mute);margin:12px 0 0;line-height:1.5;text-align:center}
-  .bar{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:18px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.95rem}
-  .contact b{font-size:1rem}
-  .wa{background:#15803d;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:9px 18px;font-size:.95rem}
-  .wa:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .dt{width:64px;flex:none;font-size:12px;color:var(--mute)}
+  .dt b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--free);color:var(--freeInk);border-radius:8px;padding:8px 12px;font-size:16px;font-weight:600}
+  .chip small{display:block;font-weight:400;font-size:12px}
+  .chip.tent{background:var(--tent);color:var(--tentInk);border:1px dashed var(--tentBar)}
+  .chip.unav{background:var(--offA);color:var(--offInk)}
+  .row.muted .st{font-size:14px;color:var(--mute);align-self:center}
+  .msg{margin-top:12px;padding:12px 16px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-color:#dc2626}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:16px;margin-top:16px}
+  .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:8px}
+  .foot{font-size:14px;color:var(--mute);margin:12px 0 0;text-align:center}
+  .contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:24px;padding:16px;font-size:16px}
+  .contact b{font-weight:600}
+  .wa{background:#15803d;color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:12px 16px;font-size:16px}
 </style>
 <script>
 // apply saved/system theme before first paint (no flash)
@@ -94,7 +92,7 @@
   document.documentElement.dataset.theme=t;})();
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbyl6r29vhMN80uH_aLrWKkexj9DLG6A-db0r1Wyfypf8O56sSSctfea_Z-hUxLT8UDQxA/exec',
-  NAME: 'Rozy',
+  NAME: 'Mohammad Fahrurrozy',
   WA: '6282327550123',         // WhatsApp number, digits only, e.g. 6281234567890 (used for tentative-slot questions)
   SUBJECT: { en: 'Private Math Tutoring (Online)', id: 'Les Privat Matematika (Online)' },
   START: 7.5, END: 21,         // working hours in WIB (Asia/Jakarta); 7.5 = 07:30
@@ -108,11 +106,11 @@ const CONFIG = {
 </head>
 <body>
 <main>
-  <div class="top"><div class="av" id="av"></div><div><h1 id="name"></h1><p class="sub" id="subject"></p></div></div>
+  <header><h1><span data-i="heading"></span> <span class="sig" id="name"></span></h1><p class="sub" id="subject"></p></header>
 
   <div class="bar">
     <div class="seg" role="group" aria-label="Bahasa / Language"><button id="l-id" aria-pressed="false">Bahasa Indonesia</button><button id="l-en" aria-pressed="false">English</button></div>
-    <div class="seg" role="group" aria-label="Tema / Theme"><button id="th-light" aria-pressed="false" data-i="light"></button><button id="th-dark" aria-pressed="false" data-i="dark"></button></div>
+    <div class="seg" role="group" aria-label="Tema / Theme"><button id="th-light" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg><span data-i="light"></span></button><button id="th-dark" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span data-i="dark"></span></button></div>
   </div>
   <div class="ctl">
     <label for="tz" data-i="tzl"></label>
@@ -131,7 +129,7 @@ const CONFIG = {
     </div>
     <div id="cal" role="region" data-a="region" tabindex="0"><div class="sk"></div></div>
   </div>
-  <div class="card" id="list" hidden></div>
+  <div class="card" id="list" hidden><div class="sk"></div></div>
 
   <div class="card msg" id="msg" role="status" hidden></div>
 
@@ -142,9 +140,9 @@ const CONFIG = {
     <span><i style="background:repeating-linear-gradient(45deg,var(--offA),var(--offA) 3px,var(--offB) 3px,var(--offB) 6px);border:2px solid var(--offInk)"></i><span data-i="off"></span></span>
   </div>
   <p class="foot" data-i="askTent"></p>
-  <div class="contact" id="contact" hidden>
+  <div class="card contact" id="contact" hidden>
     <span><span data-i="contact"></span> <b id="wanum"></b></span>
-    <a class="wa" id="wa" target="_blank" rel="noopener" data-i="chat"></a>
+    <a class="wa" id="wa" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg><span data-i="chat"></span></a>
   </div>
   <p class="foot" id="viewtxt"></p>
   <p class="foot" id="upd"></p>
@@ -160,34 +158,34 @@ const read = k => { try { return localStorage.getItem(k); } catch (e) { return n
 
 const T = {
   en: {
-    title: 'Tutoring Schedule', sub: n => `sessions of ${n} min`, or: 'or',
+    title: 'Tutoring Schedule', heading: 'Tutoring Schedule:', sub: n => `sessions of ${n} min`, or: 'or',
     tzNote: z => `Times are shown in ${z}.`,
     shiftTip: 'Days are the tutor\'s days (WIB). "+1d" / "−1d" means the next / previous day for you.',
     next: 'Next opening', todayP: '(today)', none: n => `No openings in the next ${n} days`, later: 'Please check back later.',
     cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
     avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Unavailable',
     view: 'View-only page.',
-    tent: 'Tentative', tentL: 'Tentative', askTent: 'Tentative slots can be asked about via WhatsApp.', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
+    tent: 'Tentative', tentL: 'Tentative', askTent: 'Tentative slots can be asked about via WhatsApp.', contact: 'WhatsApp:', chat: 'Chat on WhatsApp',
     upd: t => `Updated ${t}.`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
     fail: 'Could not load the schedule. Check your connection and try again.', retry: 'Retry', unavail: 'Schedule unavailable.',
-    region: 'Schedule, scrollable', tzl: 'Time zone', light: '☀️ Light Mode', dark: '🌙 Dark Mode',
+    region: 'Schedule, scrollable', tzl: 'Time zone', light: 'Light mode', dark: 'Dark mode',
   },
   id: {
-    title: 'Jadwal Les Privat', sub: n => `sesi ${n} menit`, or: 'atau',
+    title: 'Jadwal Les Privat', heading: 'Jadwal Les:', sub: n => `sesi ${n} menit`, or: 'atau',
     tzNote: z => `Jam ditampilkan dalam ${z}.`,
     shiftTip: 'Hari mengikuti hari tutor (WIB). "+1d" / "−1d" berarti hari berikutnya / sebelumnya di tempat Anda.',
     next: 'Jam kosong terdekat', todayP: '(hari ini)', none: n => `Tidak ada jam kosong dalam ${n} hari ke depan`, later: 'Silakan cek lagi nanti.',
     cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
     avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Tidak tersedia',
     view: 'Halaman ini hanya untuk melihat jadwal.',
-    tent: 'Belum Fix', tentL: 'Belum fix', askTent: 'Jadwal yang belum fix bisa ditanyakan melalui WhatsApp.', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
+    tent: 'Belum Fix', tentL: 'Belum fix', askTent: 'Jadwal yang belum fix bisa ditanyakan melalui WhatsApp.', contact: 'WhatsApp:', chat: 'Chat lewat WhatsApp',
     upd: t => `Diperbarui ${t}.`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
     fail: 'Gagal memuat jadwal. Periksa koneksi internet lalu coba lagi.', retry: 'Coba lagi', unavail: 'Jadwal tidak tersedia.',
-    region: 'Jadwal, bisa digulir', tzl: 'Zona waktu', light: '☀️ Mode Terang', dark: '🌙 Mode Gelap',
+    region: 'Jadwal, bisa digulir', tzl: 'Zona waktu', light: 'Mode terang', dark: 'Mode gelap',
   },
 };
 let lang = read('lang') || 'id'; // default Indonesian; visitors can switch
@@ -287,10 +285,13 @@ function render() {
     const dt = `<div class="dt"><b>${wd(d.dow)}</b>${d.date} ${mo(d.mon)}${d.i ? '' : '<br>' + t('today')}</div>`;
     if (d.off) return `<div class="row muted">${dt}<span class="st">${t('off')}</span></div>`;
     if (!d.gaps.length && !d.tent.length && !d.unav.length) return `<div class="row muted">${dt}<span class="st">${d.i ? t('full') : t('noToday')}</span></div>`;
-    const tents = d.tent.map(([a, z]) => `<span class="chip tent">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('tent')}</small></span>`).join('');
-    const unavs = d.unav.map(([a, z]) => `<span class="chip unav">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('off')}</small></span>`).join('');
-    return `<div class="row">${dt}<div class="chips">${d.gaps.map(([a, z]) =>
-      `<span class="chip">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join))}</small></span>`).join('')}${tents}${unavs}</div></div>`;
+    const chip = (cls, a, z, label) => [a, `<span class="chip${cls}">${fmt(a, d.sh)}–${fmt(z, d.sh)}<small>${label}</small></span>`];
+    const chips = [
+      ...d.gaps.map(([a, z]) => chip('', a, z, t('fits', CONFIG.DURATIONS.filter(m => z - a >= m).join(join)))),
+      ...d.tent.map(([a, z]) => chip(' tent', a, z, t('tent'))),
+      ...d.unav.map(([a, z]) => chip(' unav', a, z, t('off'))),
+    ].sort((p, q) => p[0] - q[0]);
+    return `<div class="row">${dt}<div class="chips">${chips.map(c => c[1]).join('')}</div></div>`;
   }).join('');
 
   $('upd').textContent = savedAt ? t('upd', fmt(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4), 0, false)) : '';
@@ -318,7 +319,7 @@ function showError() {
   m.innerHTML = `<span>${data ? t('failK', hm(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4))) : t('fail')}</span><button>${t('retry')}</button>`;
   m.querySelector('button').onclick = load;
   m.hidden = false;
-  if (!data) $('cal').innerHTML = '';
+  if (!data) $('cal').innerHTML = $('list').innerHTML = '';
 }
 
 async function load() {
@@ -335,13 +336,14 @@ async function load() {
 
 // ---- language / time zone / theme controls ----
 function applyText() {
-  document.documentElement.lang = lang; document.title = t('title');
+  document.documentElement.lang = lang; document.title = t('title') + ' · ' + CONFIG.NAME;
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
   $('subject').textContent = CONFIG.SUBJECT[lang] + ' · ' + t('sub', CONFIG.DURATIONS.join(' ' + t('or') + ' '));
   $('viewtxt').textContent = t('view');
   $('contact').hidden = !WA_OK; $('wanum').textContent = '+' + CONFIG.WA; $('wa').href = 'https://wa.me/' + CONFIG.WA;
   $('l-id').setAttribute('aria-pressed', lang === 'id'); $('l-en').setAttribute('aria-pressed', lang === 'en');
+  $('tznote').hidden = TZ === 'Asia/Jakarta'; // the menu already says WIB
   $('tznote').textContent = t('tzNote', zoneLabel(TZ)) + (tzOff(TZ, Date.now()) !== 420 ? ' ' + t('shiftTip') : '');
   if (data) render();
   if (errShown) showError();
@@ -349,7 +351,7 @@ function applyText() {
 function applyTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('th-light').setAttribute('aria-pressed', !dark); $('th-dark').setAttribute('aria-pressed', dark);
-  $('tc').content = dark ? '#111827' : '#2563eb';
+  $('tc').content = dark ? '#0e121b' : '#f6f7f9';
 }
 function buildZones() {
   $('tz').innerHTML = ZONES.map(([z]) => `<option value="${z}">${zoneLabel(z)}</option>`).join('');
@@ -371,7 +373,7 @@ window.addEventListener('resize', () => data && render());
 setInterval(() => document.hidden || load(), 6e4); // fetch calendar changes while the page stays open
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - savedAt > 6e4) load(); });
 
-$('name').textContent = CONFIG.NAME; $('av').textContent = CONFIG.NAME[0];
+$('name').textContent = CONFIG.NAME; 
 buildZones(); applyTheme();
 try { // show the last saved schedule instantly while fresh data loads
   const c = JSON.parse(read(KEY));

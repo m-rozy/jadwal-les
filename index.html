@@ -11,10 +11,10 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 <style>
   :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--blue:#2563eb;--tabbg:#e2e8f0;
-        --free:#dcfce7;--freeInk:#166534;--freeBar:#16a34a;--busy:#e2e8f0;--busyInk:#475569;--busyBar:#94a3b8;
+        --free:#dcfce7;--freeInk:#166534;--freeBar:#16a34a;--busy:#e2e8f0;--busy2:#cbd5e1;--busyInk:#475569;--busyBar:#94a3b8;
         --offA:#fee2e2;--offB:#fecaca;--offInk:#991b1b;--veil:rgba(255,255,255,.7);--sk1:#f1f5f9;--sk2:#e2e8f0;--tent:#fef08a;--tentInk:#854d0e;--tentBar:#ca8a04;color-scheme:light}
   :root[data-theme=dark]{--bg:#0b1220;--card:#111827;--ink:#e5e7eb;--mute:#94a3b8;--line:#273449;--blue:#3b82f6;--tabbg:#1f2937;
-        --free:#14532d;--freeInk:#bbf7d0;--freeBar:#22c55e;--busy:#334155;--busyInk:#cbd5e1;--busyBar:#64748b;
+        --free:#14532d;--freeInk:#bbf7d0;--freeBar:#22c55e;--busy:#334155;--busy2:#475569;--busyInk:#cbd5e1;--busyBar:#64748b;
         --offA:#3b1d1d;--offB:#4a2222;--offInk:#fca5a5;--veil:rgba(17,24,39,.72);--sk1:#111827;--sk2:#1f2937;--tent:#713f12;--tentInk:#fef08a;--tentBar:#eab308;color-scheme:dark}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -56,7 +56,7 @@
   .gap{background:var(--free);color:var(--freeInk);border-left:3px solid var(--freeBar)}
   .gap b{display:block}
   .gap sup{color:inherit;opacity:.8}
-  .blk{background:var(--busy);color:var(--busyInk);border-left:3px solid var(--busyBar)}
+  .blk{background:repeating-linear-gradient(45deg,var(--busy),var(--busy) 8px,var(--busy2) 8px,var(--busy2) 16px);color:var(--busyInk);border-left:3px solid var(--busyBar)}
   .blk.tent{z-index:1;display:block;background:var(--tent);color:var(--tentInk);border:2px dashed var(--tentBar);text-decoration:none}
   .blk.unav{z-index:1;background:repeating-linear-gradient(45deg,var(--offA),var(--offA) 8px,var(--offB) 8px,var(--offB) 16px);color:var(--offInk);border-left-color:var(--offInk)}
   .chip.unav{background:var(--offA);color:var(--offInk)}
@@ -136,11 +136,12 @@ const CONFIG = {
   <div class="card msg" id="msg" role="status" hidden></div>
 
   <div class="legend">
-    <span><i style="background:var(--freeBar)"></i><span data-i="avail"></span></span>
-    <span><i style="background:var(--busyBar)"></i><span data-i="bookedL"></span></span>
-    <span><i style="background:var(--tentBar)"></i><span data-i="tentL"></span></span>
-    <span><i style="background:var(--offB)"></i><span data-i="off"></span></span>
+    <span><i style="background:var(--free);border:2px solid var(--freeBar)"></i><span data-i="avail"></span></span>
+    <span><i style="background:repeating-linear-gradient(45deg,var(--busy),var(--busy) 3px,var(--busy2) 3px,var(--busy2) 6px);border:2px solid var(--busyBar)"></i><span data-i="bookedL"></span></span>
+    <span><i style="background:var(--tent);border:2px dashed var(--tentBar)"></i><span data-i="tentL"></span></span>
+    <span><i style="background:repeating-linear-gradient(45deg,var(--offA),var(--offA) 3px,var(--offB) 3px,var(--offB) 6px);border:2px solid var(--offInk)"></i><span data-i="off"></span></span>
   </div>
+  <p class="foot" data-i="askTent"></p>
   <div class="contact" id="contact" hidden>
     <span><span data-i="contact"></span> <b id="wanum"></b></span>
     <a class="wa" id="wa" target="_blank" rel="noopener" data-i="chat"></a>
@@ -166,7 +167,7 @@ const T = {
     cal: 'Calendar', free: 'Free times', prev: 'Previous days', nxt: 'Next days', today: 'Today',
     avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Unavailable',
     view: 'View-only page.',
-    tent: 'Tentative', tentL: 'Tentative', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
+    tent: 'Tentative', tentL: 'Tentative', askTent: 'Tentative slots can be asked about via WhatsApp.', contact: 'WhatsApp:', chat: '💬 Chat on WhatsApp',
     upd: t => `Updated ${t}.`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
@@ -181,7 +182,7 @@ const T = {
     cal: 'Kalender', free: 'Jam kosong', prev: 'Hari sebelumnya', nxt: 'Hari berikutnya', today: 'Hari ini',
     avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Tidak tersedia',
     view: 'Halaman ini hanya untuk melihat jadwal.',
-    tent: 'Belum Fix', tentL: 'Belum fix', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
+    tent: 'Belum Fix', tentL: 'Belum fix', askTent: 'Jadwal yang belum fix bisa ditanyakan melalui WhatsApp.', contact: 'WhatsApp:', chat: '💬 Chat lewat WhatsApp',
     upd: t => `Diperbarui ${t}.`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,

@@ -37,7 +37,8 @@
   .ctl select,.nav button,.msg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
   .note{font-size:12px;color:var(--mute);margin:8px 0 0;max-width:520px}
   .seg{display:inline-flex;gap:4px;background:var(--tabbg);border-radius:12px;padding:4px}
-  .seg.tabs{margin:24px 0 12px}
+  .tabrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:24px 0 12px}
+  .upd{font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap}
   .seg button{border:0;background:none;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer}
   .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0000001f}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -118,7 +119,10 @@ const CONFIG = {
     <p class="note" id="tznote"></p>
   </div>
 
-  <div class="seg tabs"><button id="t-cal" aria-pressed="false" data-i="cal"></button><button id="t-list" aria-pressed="true" data-i="free"></button></div>
+  <div class="tabrow">
+    <div class="seg tabs"><button id="t-cal" aria-pressed="false" data-i="cal"></button><button id="t-list" aria-pressed="true" data-i="free"></button></div>
+    <span class="upd" id="upd"></span>
+  </div>
 
   <div class="card" id="calwrap">
     <div class="nav">
@@ -145,7 +149,6 @@ const CONFIG = {
     <a class="wa" id="wa" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg><span data-i="chat"></span></a>
   </div>
   <p class="foot" id="viewtxt"></p>
-  <p class="foot" id="upd"></p>
 </main>
 <script>
 const DAY = 864e5, WIB = 7 * 36e5, HP = CONFIG.HOUR_PX, S = CONFIG.START * 60, E = CONFIG.END * 60;
@@ -166,7 +169,7 @@ const T = {
     avail: 'Available', booked: 'Booked', bookedL: 'Booked', off: 'Unavailable',
     view: 'View-only page.',
     tent: 'Tentative', tentL: 'Tentative', askTent: 'Tentative slots can be asked about via WhatsApp.', contact: 'WhatsApp:', chat: 'Chat on WhatsApp',
-    upd: t => `Updated ${t}.`,
+    upd: t => `Updated ${t}`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
     fail: 'Could not load the schedule. Check your connection and try again.', retry: 'Retry', unavail: 'Schedule unavailable.',
@@ -181,7 +184,7 @@ const T = {
     avail: 'Tersedia', booked: 'Terisi', bookedL: 'Terisi', off: 'Tidak tersedia',
     view: 'Halaman ini hanya untuk melihat jadwal.',
     tent: 'Belum Fix', tentL: 'Belum fix', askTent: 'Jadwal yang belum fix bisa ditanyakan melalui WhatsApp.', contact: 'WhatsApp:', chat: 'Chat lewat WhatsApp',
-    upd: t => `Diperbarui ${t}.`,
+    upd: t => `Diperbarui ${t}`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
     fail: 'Gagal memuat jadwal. Periksa koneksi internet lalu coba lagi.', retry: 'Coba lagi', unavail: 'Jadwal tidak tersedia.',
@@ -294,7 +297,9 @@ function render() {
     return `<div class="row">${dt}<div class="chips">${chips.map(c => c[1]).join('')}</div></div>`;
   }).join('');
 
-  $('upd').textContent = savedAt ? t('upd', fmt(Math.floor(((savedAt + tzOff(TZ, savedAt) * 6e4) % DAY) / 6e4), 0, false)) : '';
+  // date + time (to the minute) of the last successful fetch, in the visitor's chosen time zone
+  const lu = savedAt + tzOff(TZ, savedAt) * 6e4;
+  $('upd').textContent = savedAt ? t('upd', new Date(lu).toLocaleDateString(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ', ' + hm(Math.floor((lu % DAY) / 6e4))) : '';
 }
 
 function goNow() {

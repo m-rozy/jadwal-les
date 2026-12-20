@@ -38,7 +38,7 @@
   .note{font-size:12px;color:var(--mute);margin:8px 0 0;max-width:520px}
   .seg{display:inline-flex;gap:4px;background:var(--tabbg);border-radius:12px;padding:4px}
   .tabrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:24px 0 12px}
-  .upd{font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap}
+  .upd{font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
   .seg button{border:0;background:none;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer}
   .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0000001f}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -121,7 +121,7 @@ const CONFIG = {
 
   <div class="tabrow">
     <div class="seg tabs"><button id="t-cal" aria-pressed="false" data-i="cal"></button><button id="t-list" aria-pressed="true" data-i="free"></button></div>
-    <span class="upd" id="upd"></span>
+    <span class="upd"><span id="upd1"></span><span id="upd2"></span></span>
   </div>
 
   <div class="card" id="calwrap">
@@ -170,6 +170,7 @@ const T = {
     view: 'View-only page.',
     tent: 'Tentative', tentL: 'Tentative', askTent: 'Tentative slots can be asked about via WhatsApp.', contact: 'WhatsApp:', chat: 'Chat on WhatsApp',
     upd: t => `Updated ${t}`,
+    sync: t => `Synced ${t}`,
     full: 'Fully booked', noToday: 'No more openings today', fits: s => `fits ${s} min`,
     failK: w => `Could not refresh. Showing the schedule saved at ${w}.`,
     fail: 'Could not load the schedule. Check your connection and try again.', retry: 'Retry', unavail: 'Schedule unavailable.',
@@ -185,6 +186,7 @@ const T = {
     view: 'Halaman ini hanya untuk melihat jadwal.',
     tent: 'Belum Fix', tentL: 'Belum fix', askTent: 'Jadwal yang belum fix bisa ditanyakan melalui WhatsApp.', contact: 'WhatsApp:', chat: 'Chat lewat WhatsApp',
     upd: t => `Diperbarui ${t}`,
+    sync: t => `Tersinkron ${t}`,
     full: 'Penuh', noToday: 'Tidak ada jam kosong lagi hari ini', fits: s => `muat ${s} menit`,
     failK: w => `Gagal memperbarui. Menampilkan jadwal yang tersimpan pukul ${w}.`,
     fail: 'Gagal memuat jadwal. Periksa koneksi internet lalu coba lagi.', retry: 'Coba lagi', unavail: 'Jadwal tidak tersedia.',
@@ -297,9 +299,11 @@ function render() {
     return `<div class="row">${dt}<div class="chips">${chips.map(c => c[1]).join('')}</div></div>`;
   }).join('');
 
-  // date + time (to the minute) of the last successful fetch, in the visitor's chosen time zone
-  const lu = savedAt + tzOff(TZ, savedAt) * 6e4;
-  $('upd').textContent = savedAt ? t('upd', new Date(lu).toLocaleDateString(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ', ' + hm(Math.floor((lu % DAY) / 6e4))) : '';
+  // date + time (to the minute) in the visitor's chosen time zone
+  const dt = ms => { const l = ms + tzOff(TZ, ms) * 6e4; return new Date(l).toLocaleDateString(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ', ' + hm(Math.floor((l % DAY) / 6e4)); };
+  // top: when the calendar last changed (needs `updated` from Code.gs); bottom: when this page last fetched it
+  $('upd1').textContent = data && data.updated ? t('upd', dt(data.updated)) : '';
+  $('upd2').textContent = savedAt ? t('sync', dt(savedAt)) : '';
 }
 
 function goNow() {
